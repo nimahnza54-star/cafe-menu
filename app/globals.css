@@ -12,6 +12,10 @@
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     position: relative;
+    padding-bottom: 0;
+  }
+  @media (max-width: 767px) {
+    body { padding-bottom: 84px; }
   }
   [hidden] { display: none !important; }
   a { color: inherit; text-decoration: none; }
@@ -30,7 +34,6 @@
     will-change: transform;
   }
   .reveal.in-view { transform: translateY(0) scale(1); }
-
   .hero-anim { animation: heroRise 1.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .hero-anim-2 { animation: heroRise 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both; }
 

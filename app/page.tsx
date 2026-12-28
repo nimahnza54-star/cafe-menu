@@ -14,6 +14,7 @@ import Reviews from '@/components/Reviews'
 import FaqEvents from '@/components/FaqEvents'
 import Visit from '@/components/Visit'
 import Footer from '@/components/Footer'
+import FloatingCart from '@/components/FloatingCart'
 import Modals from '@/components/Modals'
 
 export default function HomePage() {
@@ -36,6 +37,7 @@ export default function HomePage() {
         <Visit />
       </main>
       <Footer />
+      <FloatingCart />
       <Modals />
       <Toast />
     </AppProvider>

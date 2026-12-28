@@ -8,15 +8,15 @@ function ModalShell({ id, title, children }: { id: string; title: string; childr
   if (openModalId !== id) return null
   return (
     <div
-      className="fixed inset-0 z-50 bg-[rgba(45,33,28,0.6)] backdrop-blur-[8px] grid place-items-center p-5"
+      className="fixed inset-0 z-50 bg-[rgba(45,33,28,0.6)] backdrop-blur-[8px] flex items-end justify-center md:grid md:place-items-center md:p-5"
       onClick={(e) => { if (e.target === e.currentTarget) closeModal() }}
     >
-      <div className="w-[min(480px,100%)] bg-cafe-card border border-cafe-line-soft shadow-[0_20px_50px_rgba(45,33,28,0.22)] p-6 flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-full md:w-[min(480px,100%)] md:max-w-[480px] bg-cafe-card border-t border-cafe-line-soft md:border md:border-cafe-line-soft shadow-[0_-8px_32px_rgba(45,33,28,0.22)] md:shadow-[0_20px_50px_rgba(45,33,28,0.22)] p-5 md:p-6 flex flex-col gap-4 max-h-[88vh] md:max-h-[90vh] overflow-y-auto rounded-t-xl md:rounded-none">
         <div className="flex justify-between items-center gap-3">
           <h3 className="text-lg font-bold text-cafe-ink">{title}</h3>
           <button
             type="button"
-            className="w-[34px] h-[34px] border border-cafe-line bg-cafe-bg text-cafe-espresso2 cursor-pointer grid place-items-center text-base hover:border-cafe-rose hover:text-cafe-rose transition"
+            className="w-[34px] h-[34px] border border-cafe-line bg-cafe-bg text-cafe-espresso2 cursor-pointer grid place-items-center text-base hover:border-cafe-rose hover:text-cafe-rose transition shrink-0"
             onClick={closeModal}
             aria-label="بستن"
           >
@@ -49,7 +49,6 @@ export default function Modals() {
 
   return (
     <>
-      {/* Favorites Modal */}
       <ModalShell id="fav-modal" title="علاقه‌مندی‌های شما">
         <ul className="list-none flex flex-col gap-3 border-y border-cafe-line py-3.5 max-h-[200px] overflow-y-auto">
           {favItems.length === 0 ? (
@@ -79,7 +78,6 @@ export default function Modals() {
         </button>
       </ModalShell>
 
-      {/* Product Customization Modal */}
       <ModalShell id="product-modal" title="شخصی‌سازی سفارش">
         {modalItem && (
           <>
@@ -139,8 +137,7 @@ export default function Modals() {
         )}
       </ModalShell>
 
-      {/* Cart & Checkout Modal */}
-      <ModalShell id="cart-modal" title={`سبد سفارش شما (${orderSubmitted ? '' : ''}${currentBranch === 'فرشته' ? 'حضوری • میز ' + currentTable : 'حضوری • میز ' + currentTable})`}>
+      <ModalShell id="cart-modal" title={`سبد سفارش شما (حضوری • میز ${currentTable})`}>
         <ul className="list-none flex flex-col gap-3 border-y border-cafe-line py-3.5 max-h-[200px] overflow-y-auto">
           {cart.length === 0 ? (
             <li className="text-center text-cafe-muted text-xs">سبد خرید شما خالی است</li>
@@ -216,7 +213,6 @@ export default function Modals() {
         </div>
       </ModalShell>
 
-      {/* Reserve Modal */}
       <ModalShell id="reserve-modal" title="رزرو میز در کافه آورا">
         <div>
           <div className="text-[11px] font-bold mb-2 text-cafe-ink">تعداد نفرات</div>
@@ -244,7 +240,6 @@ export default function Modals() {
         </button>
       </ModalShell>
 
-      {/* Branch Modal */}
       <ModalShell id="branch-modal" title="انتخاب شعبه و شماره میز">
         <div>
           <div className="text-[11px] font-bold mb-2 text-cafe-ink">شعبه کافه آورا</div>
@@ -271,7 +266,6 @@ export default function Modals() {
         </button>
       </ModalShell>
 
-      {/* Service Modal */}
       <ModalShell id="service-modal" title="سرویس میز و وای‌فای">
         <div className="p-3.5 bg-cafe-bg border border-cafe-line flex justify-between items-center gap-3">
           <div>
@@ -304,7 +298,6 @@ export default function Modals() {
         </div>
       </ModalShell>
 
-      {/* Loyalty Modal */}
       <ModalShell id="loyalty-modal" title="باشگاه مشتریان کافه آورا">
         <p className="text-xs text-cafe-muted leading-[1.8]">با شماره موبایل وارد شوید تا امتیاز خریدها و نوشیدنی‌های همیشگی‌تان ذخیره شود.</p>
         <input type="tel" className="w-full px-3.5 py-2.5 bg-cafe-bg border border-cafe-line text-cafe-ink text-xs outline-none focus:border-cafe-rose tabular-nums" placeholder="۰۹۱۲۳۴۵۶۷۸۹" />
@@ -317,7 +310,6 @@ export default function Modals() {
         </button>
       </ModalShell>
 
-      {/* Info Modal */}
       <ModalShell id="info-modal" title="اطلاعات کافه آورا">
         <p className="text-xs text-cafe-muted leading-[1.8]">تهران، فرشته، خیابان مریم شرقی، پلاک ۱۸</p>
         <p className="text-xs text-cafe-muted leading-[1.8]">ساعات کاری: همه‌روزه از ۸:۰۰ تا ۲۴:۰۰</p>

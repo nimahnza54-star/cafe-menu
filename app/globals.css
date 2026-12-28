@@ -1,26 +1,46 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: #f6f1e8;
+    background-image: radial-gradient(ellipse 85% 36% at 50% 0%, rgba(140, 63, 69, 0.06), transparent 65%);
+    color: #2d211c;
+    font-family: Vazirmatn, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    position: relative;
   }
+  [hidden] { display: none !important; }
+  a { color: inherit; text-decoration: none; }
+  button, input, select { font: inherit; }
+  img { display: block; width: 100%; }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .wrap { width: min(1240px, 91%); margin-inline: auto; position: relative; z-index: 2; }
+}
+
+@layer utilities {
+  .reveal {
+    transform: translateY(36px) scale(0.985);
+    transition: transform 1.25s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+  }
+  .reveal.in-view { transform: translateY(0) scale(1); }
+
+  .hero-anim { animation: heroRise 1.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .hero-anim-2 { animation: heroRise 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both; }
+
+  @keyframes heroRise {
+    from { opacity: 0; transform: translateY(34px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-anim, .hero-anim-2 { animation: none; }
+    .reveal { transform: none; transition: none; }
+  }
 }

@@ -1,0 +1,164 @@
+'use client'
+import { useApp } from '@/lib/context'
+import { MENU_ITEMS, CATEGORY_LABELS } from '@/lib/data'
+import { toFa } from '@/lib/utils'
+import type { FilterCat } from '@/lib/types'
+
+const CHIPS: FilterCat[] = ['all', 'espresso', 'brew', 'cold', 'tea', 'pastry', 'food', 'fav']
+
+export default function Products() {
+  const {
+    activeCat, setActiveCat, onlyAvailable, setOnlyAvailable,
+    searchQuery, setSearchQuery, favorites, toggleFav, quickAdd,
+    openProductModal, setOrderMode, orderMode, currentTable, resetFilters,
+  } = useApp()
+
+  const filtered = MENU_ITEMS.filter((item) => {
+    const matchCat = activeCat === 'all' || (activeCat === 'fav' ? favorites.has(item.id) : item.cat === activeCat)
+    const matchQ = !searchQuery || item.name.includes(searchQuery) || item.desc.includes(searchQuery)
+    const matchAvail = !onlyAvailable || item.available
+    return matchCat && matchQ && matchAvail
+  })
+
+  const allCount = MENU_ITEMS.length
+
+  return (
+    <section className="bg-cafe-bg2 border-y border-cafe-line py-[92px] reveal" id="coffee">
+      <div className="wrap">
+        <div className="flex justify-between items-end mb-[38px] gap-6">
+          <div>
+            <div className="text-[10px] font-bold text-cafe-rose mb-2.5">منوی کامل و سفارش آنلاین</div>
+            <h2 className="text-[clamp(36px,3.2vw,46px)] leading-[1.15] font-bold text-cafe-ink">انتخاب، شخصی‌سازی و سفارش.</h2>
+          </div>
+          <p className="text-[13px] leading-[1.9] text-cafe-muted max-w-[390px]">
+            نوع سفارش را انتخاب کنید، در منو جست‌وجو کنید یا روی هر آیتم بزنید تا سایز و نوع شیر را مشخص کنید.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-[auto_1fr_auto] gap-3.5 items-center mb-[18px]">
+          <div className="inline-grid grid-cols-2 p-1 bg-cafe-card border border-cafe-line gap-1">
+            <button
+              type="button"
+              className={`px-4 py-[9px] text-[11px] font-bold border-0 cursor-pointer whitespace-nowrap transition ${orderMode === 'dinein' ? 'bg-cafe-rose text-cafe-card shadow-[0_4px_12px_rgba(140,63,69,0.22)]' : 'bg-transparent text-cafe-muted'}`}
+              onClick={() => setOrderMode('dinein')}
+            >
+              حضوری (میز {currentTable})
+            </button>
+            <button
+              type="button"
+              className={`px-4 py-[9px] text-[11px] font-bold border-0 cursor-pointer whitespace-nowrap transition ${orderMode === 'takeaway' ? 'bg-cafe-rose text-cafe-card shadow-[0_4px_12px_rgba(140,63,69,0.22)]' : 'bg-transparent text-cafe-muted'}`}
+              onClick={() => setOrderMode('takeaway')}
+            >
+              بیرون‌بر
+            </button>
+          </div>
+
+          <form className="flex items-center gap-2.5 px-3.5 h-11 bg-cafe-card border border-cafe-line focus-within:border-cafe-rose focus-within:ring-[3px] focus-within:ring-cafe-rose/12 transition" role="search" onSubmit={(e) => e.preventDefault()}>
+            <span className="text-cafe-rose text-sm">⌕</span>
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="جست‌وجوی اسپرسو، دمنوش، پنی‌نی، کیک..."
+              aria-label="جست‌وجو در منوی کافه"
+              className="w-full bg-transparent border-0 text-cafe-ink text-xs outline-none placeholder:text-cafe-muted/75"
+            />
+          </form>
+
+          <button
+            type="button"
+            className={`h-11 px-3.5 border text-[11px] cursor-pointer whitespace-nowrap transition ${onlyAvailable ? 'border-cafe-rose text-cafe-rose bg-cafe-rose-soft' : 'border-cafe-line bg-cafe-card text-cafe-muted'}`}
+            onClick={() => setOnlyAvailable(!onlyAvailable)}
+          >
+            فقط موجودها
+          </button>
+        </div>
+
+        <div className="flex gap-2 flex-wrap mb-7">
+          {CHIPS.map((cat) => {
+            const isActive = activeCat === cat
+            const label = cat === 'fav' ? `♥ علاقه‌مندی‌ها (${toFa(favorites.size)})` : cat === 'all' ? `${CATEGORY_LABELS[cat]} (${toFa(allCount)})` : CATEGORY_LABELS[cat]
+            return (
+              <button
+                key={cat}
+                type="button"
+                data-cat={cat}
+                className={`px-4 py-2 text-[11px] font-bold border cursor-pointer transition ${isActive ? 'bg-cafe-rose text-cafe-card border-cafe-rose shadow-[0_4px_12px_rgba(140,63,69,0.22)]' : 'bg-cafe-card border-cafe-line text-cafe-espresso2 hover:border-cafe-rose hover:text-cafe-rose'}`}
+                onClick={() => setActiveCat(cat)}
+              >
+                {label}
+              </button>
+            )
+          })}
+        </div>
+
+        {filtered.length === 0 ? (
+          <div className="text-center px-6 py-12 border border-cafe-line bg-cafe-card">
+            <h3 className="text-lg mb-2 text-cafe-ink">موردی پیدا نشد</h3>
+            <p className="text-xs text-cafe-muted mb-[18px]">عبارت جست‌وجو را تغییر دهید یا همه دسته‌بندی‌ها را ببینید.</p>
+            <button
+              type="button"
+              className="px-5 py-3 text-[11px] font-bold bg-gradient-to-br from-cafe-rose to-cafe-rose-dark text-cafe-card border border-cafe-rose inline-flex items-center gap-2 cursor-pointer shadow-[0_8px_22px_rgba(140,63,69,0.24)]"
+              onClick={resetFilters}
+            >
+              نمایش کل منو
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-3 gap-[18px]" id="menu-container">
+            {filtered.map((item) => {
+              const isFav = favorites.has(item.id)
+              return (
+                <article
+                  key={item.id}
+                  className={`border border-cafe-line p-3 bg-cafe-card flex flex-col cursor-pointer shadow-[0_4px_14px_rgba(45,33,28,0.04)] transition hover:-translate-y-[3px] hover:border-cafe-rose hover:shadow-[0_12px_28px_rgba(45,33,28,0.1)] ${item.available ? '' : 'cursor-default'}`}
+                  onClick={() => { if (item.available) openProductModal(item.id) }}
+                >
+                  <div className="relative overflow-hidden">
+                    <img
+                      src={item.img}
+                      alt={item.name}
+                      className={`w-full h-[200px] object-cover ${item.available ? 'brightness-[.96] saturate-[.96]' : 'grayscale-[.85] brightness-[.75] opacity-70'}`}
+                    />
+                    {item.tag && (
+                      <span className="absolute top-2.5 left-2.5 bg-cafe-card/94 border border-cafe-line-soft text-cafe-espresso2 px-2 py-1 text-[10px] font-bold">
+                        {item.tag}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-full border grid place-items-center cursor-pointer text-sm transition ${isFav ? 'border-cafe-rose bg-cafe-rose-soft text-cafe-rose' : 'border-cafe-line-soft bg-cafe-card text-cafe-espresso2'}`}
+                      onClick={(e) => { e.stopPropagation(); toggleFav(item.id) }}
+                      aria-label="علاقه‌مندی"
+                    >
+                      {isFav ? '♥' : '♡'}
+                    </button>
+                  </div>
+                  <div className="px-1 pt-3.5 pb-1 flex flex-col flex-1">
+                    <small className="text-cafe-rose text-[10px] font-bold">{item.catTitle}</small>
+                    <h3 className="text-base font-bold my-1.5 text-cafe-ink">{item.name}</h3>
+                    <p className="text-xs text-cafe-muted leading-[1.7] flex-1">{item.desc}</p>
+                    <div className="border-t border-cafe-line mt-3.5 pt-3 flex justify-between items-center gap-2.5">
+                      <b className="text-[13px] text-cafe-ink tabular-nums">{toFa(item.price)} تومان</b>
+                      {item.available ? (
+                        <button
+                          type="button"
+                          className="bg-transparent text-cafe-rose border border-cafe-rose px-3 py-2 text-[10px] font-bold cursor-pointer hover:bg-cafe-rose hover:text-cafe-card transition"
+                          onClick={(e) => { e.stopPropagation(); quickAdd(item.id) }}
+                        >
+                          افزودن به سبد +
+                        </button>
+                      ) : (
+                        <span className="text-[10px] text-cafe-muted border border-cafe-line px-2.5 py-1.5">امروز تمام شد</span>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}

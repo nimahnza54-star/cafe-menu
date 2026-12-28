@@ -1,0 +1,238 @@
+'use client'
+import { createContext, useContext, useState, useRef, useCallback, ReactNode } from 'react'
+import { MENU_ITEMS } from './data'
+import type { CartItem, MenuItem, ModalId, FilterCat } from './types'
+
+interface AppContextValue {
+  cart: CartItem[]
+  favorites: Set<number>
+  activeCat: FilterCat
+  onlyAvailable: boolean
+  searchQuery: string
+  currentBranch: string
+  currentTable: string
+  orderMode: 'dinein' | 'takeaway'
+  promoDiscount: number
+  orderSubmitted: boolean
+  openModalId: ModalId
+  toast: { msg: string; show: boolean }
+  modalItem: MenuItem | null
+  modalQty: number
+  sizeExtra: number
+  milkExtra: number
+  sizeLabel: string
+  milkLabel: string
+  userNote: string
+  openFaqs: number[]
+  promoInput: string
+  payMethod: 'online' | 'pos'
+  reservePeople: string
+  reserveTime: string
+
+  showToast: (msg: string) => void
+  toggleFav: (id: number) => void
+  setActiveCat: (c: FilterCat) => void
+  jumpToCategory: (c: FilterCat) => void
+  resetFilters: () => void
+  setOnlyAvailable: (b: boolean) => void
+  setSearchQuery: (q: string) => void
+  setOrderMode: (m: 'dinein' | 'takeaway') => void
+  openModal: (id: ModalId) => void
+  closeModal: () => void
+  openProductModal: (id: number) => void
+  selectSize: (extra: number, label: string) => void
+  selectMilk: (extra: number, label: string) => void
+  changeModalQty: (d: number) => void
+  confirmModalAdd: () => void
+  quickAdd: (id: number) => void
+  addComboToCart: (name: string, price: number) => void
+  updateCartItem: (idx: number, delta: number) => void
+  clearCart: () => void
+  applyPromo: () => void
+  setPayMethod: (m: 'online' | 'pos') => void
+  selectBranch: (name: string) => void
+  selectTable: (num: string) => void
+  submitOrder: () => void
+  toggleFaq: (idx: number) => void
+  setUserNote: (n: string) => void
+  setPromoInput: (p: string) => void
+  setReservePeople: (p: string) => void
+  setReserveTime: (t: string) => void
+}
+
+const Ctx = createContext<AppContextValue | null>(null)
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [cart, setCart] = useState<CartItem[]>([
+    { id: 3, name: 'لته وانیل ماداگاسکار', price: 135000, qty: 1, note: '' },
+    { id: 10, name: 'کروسان بادام برشته', price: 145000, qty: 1, note: '' },
+  ])
+  const [favorites, setFavorites] = useState<Set<number>>(new Set([1, 3]))
+  const [activeCat, setActiveCat] = useState<FilterCat>('all')
+  const [onlyAvailable, setOnlyAvailable] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [currentBranch, setCurrentBranch] = useState('فرشته')
+  const [currentTable, setCurrentTable] = useState('۴')
+  const [orderMode, setOrderModeState] = useState<'dinein' | 'takeaway'>('dinein')
+  const [promoDiscount, setPromoDiscount] = useState(0)
+  const [orderSubmitted, setOrderSubmitted] = useState(false)
+  const [openModalId, setOpenModalId] = useState<ModalId>(null)
+  const [toast, setToast] = useState({ msg: '', show: false })
+  const [modalItem, setModalItem] = useState<MenuItem | null>(null)
+  const [modalQty, setModalQty] = useState(1)
+  const [sizeExtra, setSizeExtra] = useState(0)
+  const [milkExtra, setMilkExtra] = useState(0)
+  const [sizeLabel, setSizeLabel] = useState('متوسط')
+  const [milkLabel, setMilkLabel] = useState('شیر معمولی')
+  const [userNote, setUserNote] = useState('')
+  const [openFaqs, setOpenFaqs] = useState<number[]>([0])
+  const [promoInput, setPromoInput] = useState('')
+  const [payMethod, setPayMethod] = useState<'online' | 'pos'>('online')
+  const [reservePeople, setReservePeople] = useState('۲ نفر')
+  const [reserveTime, setReserveTime] = useState('۱۸:۰۰')
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const showToast = useCallback((msg: string) => {
+    setToast({ msg, show: true })
+    if (toastTimer.current) clearTimeout(toastTimer.current)
+    toastTimer.current = setTimeout(() => setToast(t => ({ ...t, show: false })), 2200)
+  }, [])
+
+  const toggleFav = (id: number) => {
+    setFavorites(prev => {
+      const next = new Set(prev)
+      if (next.has(id)) { next.delete(id); showToast('از علاقه\u200Cمندی\u200Cها حذف شد') }
+      else { next.add(id); showToast('به علاقه\u200Cمندی\u200Cها اضافه شد') }
+      return next
+    })
+  }
+
+  const jumpToCategory = (c: FilterCat) => {
+    setActiveCat(c)
+    document.getElementById('coffee')?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  const resetFilters = () => {
+    setSearchQuery('')
+    setOnlyAvailable(false)
+    setActiveCat('all')
+  }
+
+  const setOrderMode = (mode: 'dinein' | 'takeaway') => {
+    setOrderModeState(mode)
+    showToast(mode === 'dinein' ? `سفارش حضوری (میز ${currentTable}) فعال شد` : 'سفارش بیرون\u200Cبر فعال شد')
+  }
+
+  const openModal = (id: ModalId) => setOpenModalId(id)
+  const closeModal = () => setOpenModalId(null)
+
+  const openProductModal = (id: number) => {
+    const item = MENU_ITEMS.find(x => x.id === id)
+    if (!item) return
+    setModalItem(item)
+    setModalQty(1)
+    setSizeExtra(0)
+    setMilkExtra(0)
+    setSizeLabel('متوسط')
+    setMilkLabel('شیر معمولی')
+    setUserNote('')
+    setOpenModalId('product-modal')
+  }
+
+  const changeModalQty = (d: number) => setModalQty(q => Math.max(1, q + d))
+
+  const confirmModalAdd = () => {
+    if (!modalItem) return
+    const mods = [sizeLabel, milkLabel !== 'شیر معمولی' ? milkLabel : '', userNote].filter(Boolean).join(' • ')
+    setCart(prev => [...prev, {
+      id: modalItem.id,
+      name: modalItem.name,
+      price: modalItem.price + sizeExtra + milkExtra,
+      qty: modalQty,
+      note: mods,
+    }])
+    closeModal()
+    showToast(`${modalItem.name} به سبد اضافه شد`)
+  }
+
+  const quickAdd = (id: number) => {
+    const item = MENU_ITEMS.find(x => x.id === id)
+    if (!item || !item.available) return
+    setCart(prev => {
+      const existing = prev.find(c => c.id === id && !c.note)
+      if (existing) return prev.map(c => c.id === id && !c.note ? { ...c, qty: c.qty + 1 } : c)
+      return [...prev, { id: item.id, name: item.name, price: item.price, qty: 1, note: '' }]
+    })
+    showToast(`${item.name} به سبد اضافه شد`)
+  }
+
+  const addComboToCart = (name: string, price: number) => {
+    setCart(prev => {
+      const existing = prev.find(c => c.name === name)
+      if (existing) return prev.map(c => c.name === name ? { ...c, qty: c.qty + 1 } : c)
+      return [...prev, { name, price, qty: 1, note: 'پکیج ویژه فصل' }]
+    })
+    showToast(`${name} به سبد اضافه شد`)
+  }
+
+  const updateCartItem = (idx: number, delta: number) => {
+    setCart(prev => {
+      const copy = [...prev]
+      copy[idx] = { ...copy[idx], qty: copy[idx].qty + delta }
+      if (copy[idx].qty <= 0) copy.splice(idx, 1)
+      return copy
+    })
+  }
+
+  const clearCart = () => {
+    setCart([])
+    setPromoDiscount(0)
+    setOrderSubmitted(false)
+    showToast('سبد خرید خالی شد')
+  }
+
+  const applyPromo = () => {
+    const code = promoInput.trim().toUpperCase()
+    if (code === 'AURA10' || code === 'WINTER20') {
+      setPromoDiscount(code === 'WINTER20' ? 0.2 : 0.1)
+      showToast(`کد تخفیف ${code} اعمال شد`)
+    } else {
+      showToast('کد تخفیف نامعتبر است (امتحان کنید: AURA10)')
+    }
+  }
+
+  const selectBranch = (name: string) => setCurrentBranch(name)
+  const selectTable = (num: string) => setCurrentTable(num)
+
+  const submitOrder = () => {
+    if (cart.length === 0) return
+    setOrderSubmitted(true)
+    showToast('سفارش شما به باریستا ارسال شد')
+  }
+
+  const toggleFaq = (idx: number) => {
+    setOpenFaqs(prev => prev.includes(idx) ? prev.filter(i => i !== idx) : [...prev, idx])
+  }
+
+  const value: AppContextValue = {
+    cart, favorites, activeCat, onlyAvailable, searchQuery, currentBranch, currentTable,
+    orderMode, promoDiscount, orderSubmitted, openModalId, toast, modalItem, modalQty,
+    sizeExtra, milkExtra, sizeLabel, milkLabel, userNote, openFaqs, promoInput, payMethod,
+    reservePeople, reserveTime,
+    showToast, toggleFav, setActiveCat, jumpToCategory, resetFilters,
+    setOnlyAvailable, setSearchQuery, setOrderMode, openModal, closeModal, openProductModal,
+    selectSize: (e, l) => { setSizeExtra(e); setSizeLabel(l) },
+    selectMilk: (e, l) => { setMilkExtra(e); setMilkLabel(l) },
+    changeModalQty, confirmModalAdd, quickAdd, addComboToCart, updateCartItem, clearCart,
+    applyPromo, setPayMethod, selectBranch, selectTable, submitOrder, toggleFaq,
+    setUserNote, setPromoInput, setReservePeople, setReserveTime,
+  }
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+}
+
+export function useApp() {
+  const ctx = useContext(Ctx)
+  if (!ctx) throw new Error('useApp must be inside AppProvider')
+  return ctx
+}

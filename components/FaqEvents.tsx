@@ -1,9 +1,10 @@
 'use client'
 import { useApp } from '@/lib/context'
-import { FAQS, IMG } from '@/lib/data'
+import { IMG } from '@/lib/data'
+
 
 export default function FaqEvents() {
-  const { openFaqs, toggleFaq, openModal } = useApp()
+  const { openFaqs, toggleFaq, openModal, faqs } = useApp()
   return (
     <section className="wrap py-12 md:py-[92px] reveal" id="faq">
       <div className="flex justify-between items-end mb-5 md:mb-[38px] gap-6">
@@ -17,7 +18,7 @@ export default function FaqEvents() {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-[1.1fr_.9fr] gap-5 md:gap-9 items-start">
         <div className="flex flex-col gap-2 md:gap-2.5">
-          {FAQS.map((f, i) => {
+          {faqs.map((f, i) => {
             const open = openFaqs.includes(i)
             return (
               <div key={i} className={`border border-cafe-line bg-cafe-card ${open ? 'open' : ''}`}>

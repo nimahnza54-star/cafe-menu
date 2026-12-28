@@ -1,6 +1,6 @@
 'use client'
 import { useApp } from '@/lib/context'
-import { MENU_ITEMS, CATEGORY_LABELS } from '@/lib/data'
+import { CATEGORY_LABELS } from '@/lib/data'
 import { toFa } from '@/lib/utils'
 import type { FilterCat } from '@/lib/types'
 
@@ -11,16 +11,17 @@ export default function Products() {
     activeCat, setActiveCat, onlyAvailable, setOnlyAvailable,
     searchQuery, setSearchQuery, favorites, toggleFav, quickAdd,
     openProductModal, setOrderMode, orderMode, currentTable, resetFilters,
+    products , loading
   } = useApp()
 
-  const filtered = MENU_ITEMS.filter((item) => {
+  const filtered = products.filter((item) => {
     const matchCat = activeCat === 'all' || (activeCat === 'fav' ? favorites.has(item.id) : item.cat === activeCat)
     const matchQ = !searchQuery || item.name.includes(searchQuery) || item.desc.includes(searchQuery)
     const matchAvail = !onlyAvailable || item.available
     return matchCat && matchQ && matchAvail
   })
 
-  const allCount = MENU_ITEMS.length
+  const allCount = products.length
 
   return (
     <section className="bg-cafe-bg2 border-y border-cafe-line py-12 md:py-[92px] reveal" id="coffee">

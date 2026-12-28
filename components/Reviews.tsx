@@ -1,4 +1,8 @@
-import { REVIEWS, IMG } from '@/lib/data'
+
+'use client'
+
+import { useApp } from '@/lib/context'
+import { IMG } from '@/lib/data'
 
 const STRIP = [
   { img: IMG.cafeAmbiance, label: 'اتمسفر شبانه' },
@@ -8,6 +12,8 @@ const STRIP = [
 ]
 
 export default function Reviews() {
+  const { reviews } = useApp()
+
   return (
     <section className="bg-cafe-bg2 border-y border-cafe-line py-12 md:py-[92px] reveal" id="community">
       <div className="wrap">
@@ -20,8 +26,9 @@ export default function Reviews() {
             بخشی از نظرهای مهمانان ثابت ما و قاب‌هایی از نوشیدنی‌ها.
           </p>
         </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 md:gap-[18px] mb-5 md:mb-[34px]">
-          {REVIEWS.map((r, i) => (
+          {reviews.map((r, i) => (
             <div key={i} className="border border-cafe-line bg-cafe-card p-4 md:p-[22px] flex flex-col gap-2.5 md:gap-3">
               <div className="text-cafe-rose text-xs md:text-[13px] tracking-[2px]">{r.stars}</div>
               <p className="text-[11px] md:text-xs text-cafe-espresso2 leading-[1.8] flex-1">{r.text}</p>
@@ -32,6 +39,7 @@ export default function Reviews() {
             </div>
           ))}
         </div>
+
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3.5">
           {STRIP.map((s, i) => (
             <div key={i} className="relative h-[140px] md:h-[210px] overflow-hidden border border-cafe-line-soft bg-cafe-photo">

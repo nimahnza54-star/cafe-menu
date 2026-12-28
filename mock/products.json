@@ -1,0 +1,17 @@
+[
+  { "id": 1, "cat": "brew", "catTitle": "دم‌آوری تخصصی", "name": "قهوه دمی V60 اتیوپی", "desc": "نت‌های طعمی یاس، هلو و عسل طبیعی", "price": 165000, "img": "/images/v60.jpg", "tag": "پیشنهاد باریستا", "available": true },
+  { "id": 2, "cat": "brew", "catTitle": "دم‌آوری تخصصی", "name": "کمکس تک‌خاستگاه کلمبیا", "desc": "دم‌آوری شفاف با عطر کارامل و مرکبات", "price": 185000, "img": "/images/v60.jpg", "tag": "", "available": true },
+  { "id": 3, "cat": "espresso", "catTitle": "اسپرسو بار", "name": "لته وانیل ماداگاسکار", "desc": "دبل شات عربیکا با شیر بخارداده‌شده", "price": 135000, "img": "/images/latte.jpg", "tag": "پرفروش", "available": true },
+  { "id": 4, "cat": "espresso", "catTitle": "اسپرسو بار", "name": "اسپرسو دبل کلاسیک", "desc": "رُست مدیوم-دارک با کرمای مخملی", "price": 95000, "img": "/images/latte.jpg", "tag": "", "available": true },
+  { "id": 5, "cat": "espresso", "catTitle": "اسپرسو بار", "name": "کورتادو اسپانیایی", "desc": "تعادل دقیق اسپرسو دبل و شیر گرم", "price": 115000, "img": "/images/latte.jpg", "tag": "", "available": true },
+  { "id": 6, "cat": "cold", "catTitle": "نوشیدنی سرد", "name": "آیس آمریکانو", "desc": "دبل اسپرسو روی یخ شفاف", "price": 110000, "img": "/images/cold.jpg", "tag": "", "available": true },
+  { "id": 7, "cat": "cold", "catTitle": "نوشیدنی سرد", "name": "آیس ماچا لته", "desc": "ماچای تشریفاتی ژاپن با شیر جو دوسر", "price": 175000, "img": "/images/matcha.jpg", "tag": "شیر گیاهی", "available": true },
+  { "id": 8, "cat": "tea", "catTitle": "دمنوش و چای", "name": "دمنوش به و زعفران", "desc": "دم‌نوش آرام‌بخش به تازه، زعفران و گل‌سرخ", "price": 125000, "img": "/images/tea.jpg", "tag": "بدون کافئین", "available": true },
+  { "id": 9, "cat": "tea", "catTitle": "دمنوش و چای", "name": "چای ماسالای اصیل", "desc": "چای سیاه ادویه‌دار با شیر و دارچین", "price": 130000, "img": "/images/tea.jpg", "tag": "", "available": true },
+  { "id": 10, "cat": "pastry", "catTitle": "کیک و شیرینی", "name": "کروسان بادام برشته", "desc": "پخت روز با کره فرانسوی و کرم بادام", "price": 145000, "img": "/images/pastry.jpg", "tag": "تازه", "available": true },
+  { "id": 11, "cat": "pastry", "catTitle": "کیک و شیرینی", "name": "تیرامیسو کلاسیک", "desc": "بیسکوییت ساوویاردی آغشته به اسپرسو", "price": 165000, "img": "/images/tiramisu.jpg", "tag": "", "available": true },
+  { "id": 12, "cat": "pastry", "catTitle": "کیک و شیرینی", "name": "چیزکیک سن‌سباستین", "desc": "بافت خامه‌ای کاراملی با سس شکلات", "price": 175000, "img": "/images/cheesecake.jpg", "tag": "ناموجود", "available": false },
+  { "id": 13, "cat": "food", "catTitle": "صبحانه و غذا", "name": "تست آووکادو خمیرترش", "desc": "نان خمیرترش دست‌ساز، آووکادو و لیمو", "price": 210000, "img": "/images/avocado.jpg", "tag": "گیاهی", "available": true },
+  { "id": 14, "cat": "food", "catTitle": "صبحانه و غذا", "name": "پنی‌نی مرغ و پستو", "desc": "فیله مرغ گریل، سس پستو و موزارلا", "price": 265000, "img": "/images/panini.jpg", "tag": "گرم", "available": true },
+  { "id": 15, "cat": "food", "catTitle": "صبحانه و غذا", "name": "سالاد سزار گریل", "desc": "کاهو رسمی، مرغ گریل، پارمزان و کروتان", "price": 285000, "img": "/images/caesar.jpg", "tag": "", "available": true }
+]

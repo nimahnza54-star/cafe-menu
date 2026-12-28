@@ -1,10 +1,10 @@
 'use client'
 import { useApp } from '@/lib/context'
-import { COMBOS } from '@/lib/data'
 import { toFa } from '@/lib/utils'
 
 export default function Combos() {
-  const { addComboToCart } = useApp()
+  const { addComboToCart, combos } = useApp()
+
   return (
     <section className="bg-cafe-bg2 border-y border-cafe-line py-12 md:py-[92px] reveal" id="combos">
       <div className="wrap">
@@ -18,7 +18,7 @@ export default function Combos() {
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-[22px]">
-          {COMBOS.map((combo) => (
+          {combos.map((combo) => (
             <div
               key={combo.id}
               className="flex flex-col md:grid md:grid-cols-[200px_1fr] gap-3 md:gap-5 md:items-center border border-cafe-line-soft bg-cafe-card p-3.5 md:p-4 transition hover:-translate-y-[3px] hover:border-cafe-rose hover:shadow-[0_12px_28px_rgba(45,33,28,0.1)]"

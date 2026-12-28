@@ -1,9 +1,27 @@
 'use client'
-import { createContext, useContext, useState, useRef, useCallback, ReactNode } from 'react'
-import { MENU_ITEMS } from './data'
-import type { CartItem, MenuItem, ModalId, FilterCat } from './types'
+import { createContext, useContext, useState, useRef, useCallback, useEffect, ReactNode } from 'react'
+import type { CartItem, MenuItem, ModalId, FilterCat, Combo, OriginCard, Review, FaqItem } from './types'
+import { getProducts } from './api/products'
+import { getCombos } from './api/combos'
+import { getOrigins } from './api/origins'
+import { getReviews } from './api/reviews'
+import { getFaqs } from './api/faqs'
+import { getBranches, type Branch } from './api/branches'
+import { getTicker } from './api/ticker'
 
 interface AppContextValue {
+  // Data from API
+  products: MenuItem[]
+  combos: Combo[]
+  origins: OriginCard[]
+  reviews: Review[]
+  faqs: FaqItem[]
+  branches: Branch[]
+  ticker: string[]
+  loading: boolean
+  error: string | null
+
+  // UI state
   cart: CartItem[]
   favorites: Set<number>
   activeCat: FilterCat
@@ -29,6 +47,7 @@ interface AppContextValue {
   reservePeople: string
   reserveTime: string
 
+  // Actions
   showToast: (msg: string) => void
   toggleFav: (id: number) => void
   setActiveCat: (c: FilterCat) => void
@@ -63,6 +82,44 @@ interface AppContextValue {
 const Ctx = createContext<AppContextValue | null>(null)
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  // ================== API Data ==================
+  const [products, setProducts] = useState<MenuItem[]>([])
+  const [combos, setCombos] = useState<Combo[]>([])
+  const [origins, setOrigins] = useState<OriginCard[]>([])
+  const [reviews, setReviews] = useState<Review[]>([])
+  const [faqs, setFaqs] = useState<FaqItem[]>([])
+  const [branches, setBranches] = useState<Branch[]>([])
+  const [ticker, setTicker] = useState<string[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    Promise.all([
+      getProducts(),
+      getCombos(),
+      getOrigins(),
+      getReviews(),
+      getFaqs(),
+      getBranches(),
+      getTicker(),
+    ])
+      .then(([p, c, o, r, f, b, t]) => {
+        setProducts(p)
+        setCombos(c)
+        setOrigins(o)
+        setReviews(r)
+        setFaqs(f)
+        setBranches(b)
+        setTicker(t)
+      })
+      .catch((e) => {
+        console.error('Failed to load data:', e)
+        setError(e.message || 'خطا در دریافت اطلاعات')
+      })
+      .finally(() => setLoading(false))
+  }, [])
+
+  // ================== UI State ==================
   const [cart, setCart] = useState<CartItem[]>([
     { id: 3, name: 'لته وانیل ماداگاسکار', price: 135000, qty: 1, note: '' },
     { id: 10, name: 'کروسان بادام برشته', price: 145000, qty: 1, note: '' },
@@ -92,6 +149,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [reserveTime, setReserveTime] = useState('۱۸:۰۰')
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
+  // ================== Actions ==================
   const showToast = useCallback((msg: string) => {
     setToast({ msg, show: true })
     if (toastTimer.current) clearTimeout(toastTimer.current)
@@ -101,8 +159,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const toggleFav = (id: number) => {
     setFavorites(prev => {
       const next = new Set(prev)
-      if (next.has(id)) { next.delete(id); showToast('از علاقه\u200Cمندی\u200Cها حذف شد') }
-      else { next.add(id); showToast('به علاقه\u200Cمندی\u200Cها اضافه شد') }
+      if (next.has(id)) { next.delete(id); showToast('از علاقه‌مندی‌ها حذف شد') }
+      else { next.add(id); showToast('به علاقه‌مندی‌ها اضافه شد') }
       return next
     })
   }
@@ -120,14 +178,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const setOrderMode = (mode: 'dinein' | 'takeaway') => {
     setOrderModeState(mode)
-    showToast(mode === 'dinein' ? `سفارش حضوری (میز ${currentTable}) فعال شد` : 'سفارش بیرون\u200Cبر فعال شد')
+    showToast(mode === 'dinein' ? `سفارش حضوری (میز ${currentTable}) فعال شد` : 'سفارش بیرون‌بر فعال شد')
   }
 
   const openModal = (id: ModalId) => setOpenModalId(id)
   const closeModal = () => setOpenModalId(null)
 
   const openProductModal = (id: number) => {
-    const item = MENU_ITEMS.find(x => x.id === id)
+    const item = products.find(x => x.id === id)
     if (!item) return
     setModalItem(item)
     setModalQty(1)
@@ -156,7 +214,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }
 
   const quickAdd = (id: number) => {
-    const item = MENU_ITEMS.find(x => x.id === id)
+    const item = products.find(x => x.id === id)
     if (!item || !item.available) return
     setCart(prev => {
       const existing = prev.find(c => c.id === id && !c.note)
@@ -215,6 +273,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }
 
   const value: AppContextValue = {
+    products, combos, origins, reviews, faqs, branches, ticker, loading, error,
     cart, favorites, activeCat, onlyAvailable, searchQuery, currentBranch, currentTable,
     orderMode, promoDiscount, orderSubmitted, openModalId, toast, modalItem, modalQty,
     sizeExtra, milkExtra, sizeLabel, milkLabel, userNote, openFaqs, promoInput, payMethod,

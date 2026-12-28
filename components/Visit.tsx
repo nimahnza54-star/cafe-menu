@@ -3,14 +3,17 @@ import { useApp } from '@/lib/context'
 import { IMG } from '@/lib/data'
 
 export default function Visit() {
-  const { currentBranch, openModal } = useApp()
-  const addressMap: Record<string, string> = {
-    'فرشته': 'تهران، فرشته، خیابان مریم شرقی، پلاک ۱۸',
-    'الهیه': 'تهران، الهیه، خیابان چناران، پلاک ۹',
-    'شهرک غرب': 'تهران، شهرک غرب، بلوار دادمان، پلاک ۴۲',
-  }
+  const { currentBranch, openModal, branches } = useApp()
+
+  const currentAddress =
+    branches.find((b) => b.name === currentBranch)?.address ||
+    'تهران، فرشته، خیابان مریم شرقی، پلاک ۱۸'
+
   return (
-    <section className="wrap grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-[7vw] items-center py-12 md:py-[92px] reveal" id="visit">
+    <section
+      className="wrap grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-[7vw] items-center py-12 md:py-[92px] reveal"
+      id="visit"
+    >
       <div className="relative h-[220px] sm:h-[280px] md:h-[350px] overflow-hidden border border-cafe-line-soft shadow-[0_12px_28px_rgba(45,33,28,0.1)] bg-cafe-photo">
         <img
           src={IMG.cafeNight}
@@ -19,9 +22,13 @@ export default function Visit() {
         />
       </div>
       <div>
-        <div className="text-[10px] font-bold text-cafe-rose mb-2.5">بیایید ما را پیدا کنید</div>
+        <div className="text-[10px] font-bold text-cafe-rose mb-2.5">
+          بیایید ما را پیدا کنید
+        </div>
         <h2 className="text-[26px] sm:text-[32px] md:text-[44px] leading-[1.15] md:leading-[1.1] font-bold text-cafe-ink">
-          پاتوق گرم<br />زمستان شما.
+          پاتوق گرم
+          <br />
+          زمستان شما.
         </h2>
         <p className="text-xs md:text-[13px] leading-[1.9] text-cafe-espresso2 mt-3">
           چه برای فلت‌وایت صبحگاهی عجله داشته باشید و چه برای یک شب برفی آرام وقت بگذارید، همیشه صندلی‌ای برایتان آماده است.
@@ -29,7 +36,7 @@ export default function Visit() {
         <div className="grid grid-cols-2 gap-3.5 md:gap-[18px] my-4 md:my-6">
           <div>
             <small className="block text-cafe-rose text-[10px] font-semibold">نشانی</small>
-            <b className="block text-[11px] md:text-xs mt-1 text-cafe-ink">{addressMap[currentBranch]}</b>
+            <b className="block text-[11px] md:text-xs mt-1 text-cafe-ink">{currentAddress}</b>
           </div>
           <div>
             <small className="block text-cafe-rose text-[10px] font-semibold">ساعات کاری</small>

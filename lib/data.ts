@@ -1,6 +1,6 @@
 import type { MenuItem, Combo, OriginCard, Review, FaqItem } from './types'
 
-const IMG = {
+export const IMG = {
   v60: '/images/v60.jpg',
   latte: '/images/latte.jpg',
   cold: '/images/cold.jpg',
@@ -17,7 +17,7 @@ const IMG = {
   matcha: '/images/matcha.jpg',
 }
 
-export { IMG }
+
 
 export const TICKER_ITEMS = [
   'برشته\u200Cکاری روزانه · سرو تازه در فضای کلاسیک',
@@ -76,7 +76,7 @@ export const BRANCHES = [
 export const CATEGORY_LABELS: Record<string, string> = {
   all: 'همه موارد',
   espresso: 'اسپرسو بار',
-  brew: 'دم\u200Cآوری تخصصی',
+  brew: 'دم‌آوری تخصصی',
   cold: 'نوشیدنی سرد',
   tea: 'دمنوش و چای',
   pastry: 'کیک و شیرینی',

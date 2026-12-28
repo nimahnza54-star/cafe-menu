@@ -1,6 +1,9 @@
-import { ORIGINS } from '@/lib/data'
+'use client'
+import { useApp } from '@/lib/context'
 
 export default function Origins() {
+  const { origins } = useApp()
+
   return (
     <section className="wrap py-12 md:py-[92px] reveal" id="origins">
       <div className="flex justify-between items-end mb-5 md:mb-[38px] gap-6">
@@ -13,7 +16,7 @@ export default function Origins() {
         </p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5 md:gap-5">
-        {ORIGINS.map((o, i) => (
+        {origins.map((o, i) => (
           <article
             key={i}
             className="border border-cafe-line bg-cafe-card p-4 md:p-6 flex flex-col gap-3 md:gap-3.5 transition hover:border-cafe-rose hover:shadow-[0_10px_24px_rgba(45,33,28,0.08)]"

@@ -1,0 +1,27 @@
+{
+  "sizes": [
+    { "id": "medium", "label": "متوسط (۲۴۰ میل)", "extra": 0, "note": "بدون هزینه اضافه" },
+    { "id": "large", "label": "بزرگ (۳۶۰ میل)", "extra": 25000, "note": "+۲۵,۰۰۰ تومان" },
+    { "id": "extra", "label": "اکسترا (۴۵۰ میل)", "extra": 40000, "note": "+۴۰,۰۰۰ تومان" }
+  ],
+  "milks": [
+    { "id": "whole", "label": "شیر کامل تازه", "extra": 0, "note": "استاندارد" },
+    { "id": "oat", "label": "شیر جو دوسر", "extra": 30000, "note": "+۳۰,۰۰۰ تومان" },
+    { "id": "almond", "label": "شیر بادام", "extra": 35000, "note": "+۳۵,۰۰۰ تومان" },
+    { "id": "lactosefree", "label": "بدون لاکتوز", "extra": 20000, "note": "+۲۰,۰۰۰ تومان" }
+  ],
+  "sweetness": [
+    { "id": "low", "label": "کم‌شکر" },
+    { "id": "none", "label": "بدون شکر" },
+    { "id": "balanced", "label": "متعادل" }
+  ],
+  "temperature": [
+    { "id": "hot", "label": "سرو داغ" },
+    { "id": "iced", "label": "سرو یخ‌زده" }
+  ],
+  "addons": [
+    { "id": "extrashot", "label": "شات اسپرسو اضافه", "extra": 35000 },
+    { "id": "saltedcaramel", "label": "سیروپ کارامل نمکی", "extra": 20000 },
+    { "id": "vanillacream", "label": "خامه وانیلی", "extra": 25000 }
+  ]
+}

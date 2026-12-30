@@ -1,6 +1,4 @@
-import { AppProvider } from '@/lib/context'
 import ScrollProgress from '@/components/ScrollProgress'
-import Toast from '@/components/Toast'
 import Header from '@/components/Header'
 import Hero from '@/components/Hero'
 import Categories from '@/components/Categories'
@@ -15,11 +13,10 @@ import FaqEvents from '@/components/FaqEvents'
 import Visit from '@/components/Visit'
 import Footer from '@/components/Footer'
 import FloatingCart from '@/components/FloatingCart'
-import Modals from '@/components/Modals'
 
 export default function HomePage() {
   return (
-    <AppProvider>
+    <>
       <ScrollProgress />
       <Header />
       <main>
@@ -38,8 +35,6 @@ export default function HomePage() {
       </main>
       <Footer />
       <FloatingCart />
-      <Modals />
-      <Toast />
-    </AppProvider>
+    </>
   )
 }

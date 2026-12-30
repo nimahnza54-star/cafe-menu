@@ -1,6 +1,47 @@
 export type CategoryKey = 'espresso' | 'brew' | 'cold' | 'tea' | 'pastry' | 'food'
 export type FilterCat = CategoryKey | 'all' | 'fav'
 
+
+
+export interface MenuItem {
+  id: number
+  cat: CategoryKey
+  catTitle: string
+  name: string
+  desc: string
+  price: number
+  img: string
+  tag: string
+  available: boolean
+  // Detail page fields:
+  rating?: number
+  reviewCount?: number
+  prepTime?: number
+  calories?: number
+  caffeine?: 'high' | 'medium' | 'low' | 'none'
+  hasPlantMilk?: boolean
+  longDescription?: string
+  detailBadge?: string
+}
+
+export interface ProductOption {
+  id: string
+  label: string
+  extra: number
+  note?: string
+}
+
+export interface ProductOptions {
+  sizes: ProductOption[]
+  milks: ProductOption[]
+  sweetness: ProductOption[]
+  temperature: ProductOption[]
+  addons: ProductOption[]
+}
+
+
+
+
 export interface MenuItem {
   id: number
   cat: CategoryKey

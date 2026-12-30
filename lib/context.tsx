@@ -8,6 +8,7 @@ import { getReviews } from './api/reviews'
 import { getFaqs } from './api/faqs'
 import { getBranches, type Branch } from './api/branches'
 import { getTicker } from './api/ticker'
+import { getProductOptions, type ProductOptions } from './api/product-options'
 
 interface AppContextValue {
   // Data from API
@@ -18,6 +19,7 @@ interface AppContextValue {
   faqs: FaqItem[]
   branches: Branch[]
   ticker: string[]
+  productOptions: ProductOptions | null  // ← جدید
   loading: boolean
   error: string | null
 
@@ -65,6 +67,7 @@ interface AppContextValue {
   confirmModalAdd: () => void
   quickAdd: (id: number) => void
   addComboToCart: (name: string, price: number) => void
+  addToCart: (item: CartItem) => void  // ← جدید
   updateCartItem: (idx: number, delta: number) => void
   clearCart: () => void
   applyPromo: () => void
@@ -90,6 +93,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [faqs, setFaqs] = useState<FaqItem[]>([])
   const [branches, setBranches] = useState<Branch[]>([])
   const [ticker, setTicker] = useState<string[]>([])
+  const [productOptions, setProductOptions] = useState<ProductOptions | null>(null)  // ← جدید
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -102,8 +106,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       getFaqs(),
       getBranches(),
       getTicker(),
+      getProductOptions(),  // ← جدید
     ])
-      .then(([p, c, o, r, f, b, t]) => {
+      .then(([p, c, o, r, f, b, t, po]) => {
         setProducts(p)
         setCombos(c)
         setOrigins(o)
@@ -111,6 +116,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setFaqs(f)
         setBranches(b)
         setTicker(t)
+        setProductOptions(po)  // ← جدید
       })
       .catch((e) => {
         console.error('Failed to load data:', e)
@@ -233,6 +239,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     showToast(`${name} به سبد اضافه شد`)
   }
 
+  // ← تابع جدید برای اضافه کردن آیتم کامل (از صفحه‌ی جزئیات محصول)
+  const addToCart = (item: CartItem) => {
+    setCart(prev => {
+      const existingIndex = prev.findIndex(c =>
+        c.id === item.id && c.note === item.note && c.price === item.price
+      )
+      if (existingIndex >= 0) {
+        return prev.map((c, i) => i === existingIndex ? { ...c, qty: c.qty + item.qty } : c)
+      }
+      return [...prev, item]
+    })
+  }
+
   const updateCartItem = (idx: number, delta: number) => {
     setCart(prev => {
       const copy = [...prev]
@@ -272,17 +291,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setOpenFaqs(prev => prev.includes(idx) ? prev.filter(i => i !== idx) : [...prev, idx])
   }
 
+  // ================== Value Object ==================
   const value: AppContextValue = {
-    products, combos, origins, reviews, faqs, branches, ticker, loading, error,
+    // Data
+    products, combos, origins, reviews, faqs, branches, ticker,
+    productOptions,  // ← این خط رو اضافه کن (مورد ۷)
+    loading, error,
+    // UI State
     cart, favorites, activeCat, onlyAvailable, searchQuery, currentBranch, currentTable,
     orderMode, promoDiscount, orderSubmitted, openModalId, toast, modalItem, modalQty,
     sizeExtra, milkExtra, sizeLabel, milkLabel, userNote, openFaqs, promoInput, payMethod,
     reservePeople, reserveTime,
+    // Actions
     showToast, toggleFav, setActiveCat, jumpToCategory, resetFilters,
     setOnlyAvailable, setSearchQuery, setOrderMode, openModal, closeModal, openProductModal,
     selectSize: (e, l) => { setSizeExtra(e); setSizeLabel(l) },
     selectMilk: (e, l) => { setMilkExtra(e); setMilkLabel(l) },
-    changeModalQty, confirmModalAdd, quickAdd, addComboToCart, updateCartItem, clearCart,
+    changeModalQty, confirmModalAdd, quickAdd, addComboToCart,
+    addToCart,  // ← این خط رو اضافه کن (مورد ۷)
+    updateCartItem, clearCart,
     applyPromo, setPayMethod, selectBranch, selectTable, submitOrder, toggleFaq,
     setUserNote, setPromoInput, setReservePeople, setReserveTime,
   }

@@ -1,5 +1,8 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import { AppProvider } from '@/lib/context'
+import Toast from '@/components/Toast'
+import Modals from '@/components/Modals'
 
 export const metadata: Metadata = {
   title: 'آورا — رُستری تخصصی قهوه | نسخه کلاسیک کرمی',
@@ -17,8 +20,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+          rel="stylesheet"
+        />
       </head>
-      <body className="font-sans">{children}</body>
+      <body className="font-sans">
+        <AppProvider>
+          {children}
+          <Modals />
+          <Toast />
+        </AppProvider>
+      </body>
     </html>
   )
 }

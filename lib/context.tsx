@@ -1,6 +1,6 @@
 'use client'
 import { createContext, useContext, useState, useRef, useCallback, useEffect, ReactNode } from 'react'
-import type { CartItem, MenuItem, ModalId, FilterCat, Combo, OriginCard, Review, FaqItem } from './types'
+import type { CartItem, MenuItem, ModalId, FilterCat, Combo, OriginCard, Review, FaqItem, ProductOptions } from './types'
 import { getProducts } from './api/products'
 import { getCombos } from './api/combos'
 import { getOrigins } from './api/origins'
@@ -8,7 +8,7 @@ import { getReviews } from './api/reviews'
 import { getFaqs } from './api/faqs'
 import { getBranches, type Branch } from './api/branches'
 import { getTicker } from './api/ticker'
-import { getProductOptions, type ProductOptions } from './api/product-options'
+import { getProductOptions } from './api/product-options'
 
 interface AppContextValue {
   // Data from API
@@ -19,7 +19,7 @@ interface AppContextValue {
   faqs: FaqItem[]
   branches: Branch[]
   ticker: string[]
-  productOptions: ProductOptions | null  // ← جدید
+  productOptions: ProductOptions | null
   loading: boolean
   error: string | null
 
@@ -66,11 +66,12 @@ interface AppContextValue {
   changeModalQty: (d: number) => void
   confirmModalAdd: () => void
   quickAdd: (id: number) => void
-  addComboToCart: (name: string, price: number) => void
-  addToCart: (item: CartItem) => void  // ← جدید
+  addComboToCart: (name: string, price: number, img?: string) => void
+  addToCart: (item: CartItem) => void
+  removeCartItem: (idx: number) => void
   updateCartItem: (idx: number, delta: number) => void
   clearCart: () => void
-  applyPromo: () => void
+  applyPromo: (code?: string) => void
   setPayMethod: (m: 'online' | 'pos') => void
   selectBranch: (name: string) => void
   selectTable: (num: string) => void
@@ -93,7 +94,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [faqs, setFaqs] = useState<FaqItem[]>([])
   const [branches, setBranches] = useState<Branch[]>([])
   const [ticker, setTicker] = useState<string[]>([])
-  const [productOptions, setProductOptions] = useState<ProductOptions | null>(null)  // ← جدید
+  const [productOptions, setProductOptions] = useState<ProductOptions | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -106,7 +107,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       getFaqs(),
       getBranches(),
       getTicker(),
-      getProductOptions(),  // ← جدید
+      getProductOptions(),
     ])
       .then(([p, c, o, r, f, b, t, po]) => {
         setProducts(p)
@@ -116,7 +117,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setFaqs(f)
         setBranches(b)
         setTicker(t)
-        setProductOptions(po)  // ← جدید
+        setProductOptions(po)
       })
       .catch((e) => {
         console.error('Failed to load data:', e)
@@ -127,8 +128,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // ================== UI State ==================
   const [cart, setCart] = useState<CartItem[]>([
-    { id: 3, name: 'لته وانیل ماداگاسکار', price: 135000, qty: 1, note: '' },
-    { id: 10, name: 'کروسان بادام برشته', price: 145000, qty: 1, note: '' },
+    { id: 3, name: 'لته وانیل ماداگاسکار', price: 135000, qty: 1, note: '', img: '/images/latte.jpg' },
+    { id: 10, name: 'کروسان بادام برشته', price: 145000, qty: 1, note: '', img: '/images/pastry.jpg' },
   ])
   const [favorites, setFavorites] = useState<Set<number>>(new Set([1, 3]))
   const [activeCat, setActiveCat] = useState<FilterCat>('all')
@@ -214,6 +215,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       price: modalItem.price + sizeExtra + milkExtra,
       qty: modalQty,
       note: mods,
+      img: modalItem.img,
     }])
     closeModal()
     showToast(`${modalItem.name} به سبد اضافه شد`)
@@ -225,21 +227,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setCart(prev => {
       const existing = prev.find(c => c.id === id && !c.note)
       if (existing) return prev.map(c => c.id === id && !c.note ? { ...c, qty: c.qty + 1 } : c)
-      return [...prev, { id: item.id, name: item.name, price: item.price, qty: 1, note: '' }]
+      return [...prev, { id: item.id, name: item.name, price: item.price, qty: 1, note: '', img: item.img }]
     })
     showToast(`${item.name} به سبد اضافه شد`)
   }
 
-  const addComboToCart = (name: string, price: number) => {
+  const addComboToCart = (name: string, price: number, img?: string) => {
     setCart(prev => {
       const existing = prev.find(c => c.name === name)
       if (existing) return prev.map(c => c.name === name ? { ...c, qty: c.qty + 1 } : c)
-      return [...prev, { name, price, qty: 1, note: 'پکیج ویژه فصل' }]
+      return [...prev, { name, price, qty: 1, note: 'پکیج ویژه فصل', img }]
     })
     showToast(`${name} به سبد اضافه شد`)
   }
 
-  // ← تابع جدید برای اضافه کردن آیتم کامل (از صفحه‌ی جزئیات محصول)
   const addToCart = (item: CartItem) => {
     setCart(prev => {
       const existingIndex = prev.findIndex(c =>
@@ -250,6 +251,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
       return [...prev, item]
     })
+  }
+
+  const removeCartItem = (idx: number) => {
+    setCart(prev => prev.filter((_, i) => i !== idx))
   }
 
   const updateCartItem = (idx: number, delta: number) => {
@@ -268,11 +273,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     showToast('سبد خرید خالی شد')
   }
 
-  const applyPromo = () => {
-    const code = promoInput.trim().toUpperCase()
-    if (code === 'AURA10' || code === 'WINTER20') {
-      setPromoDiscount(code === 'WINTER20' ? 0.2 : 0.1)
-      showToast(`کد تخفیف ${code} اعمال شد`)
+  const applyPromo = (code?: string) => {
+    const c = (code ?? promoInput).trim().toUpperCase()
+    if (c === 'AURA10' || c === 'WINTER20') {
+      setPromoDiscount(c === 'WINTER20' ? 0.2 : 0.1)
+      showToast(`کد تخفیف ${c} اعمال شد`)
     } else {
       showToast('کد تخفیف نامعتبر است (امتحان کنید: AURA10)')
     }
@@ -291,25 +296,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setOpenFaqs(prev => prev.includes(idx) ? prev.filter(i => i !== idx) : [...prev, idx])
   }
 
-  // ================== Value Object ==================
   const value: AppContextValue = {
-    // Data
     products, combos, origins, reviews, faqs, branches, ticker,
-    productOptions,  // ← این خط رو اضافه کن (مورد ۷)
-    loading, error,
-    // UI State
+    productOptions, loading, error,
     cart, favorites, activeCat, onlyAvailable, searchQuery, currentBranch, currentTable,
     orderMode, promoDiscount, orderSubmitted, openModalId, toast, modalItem, modalQty,
     sizeExtra, milkExtra, sizeLabel, milkLabel, userNote, openFaqs, promoInput, payMethod,
     reservePeople, reserveTime,
-    // Actions
     showToast, toggleFav, setActiveCat, jumpToCategory, resetFilters,
     setOnlyAvailable, setSearchQuery, setOrderMode, openModal, closeModal, openProductModal,
     selectSize: (e, l) => { setSizeExtra(e); setSizeLabel(l) },
     selectMilk: (e, l) => { setMilkExtra(e); setMilkLabel(l) },
     changeModalQty, confirmModalAdd, quickAdd, addComboToCart,
-    addToCart,  // ← این خط رو اضافه کن (مورد ۷)
-    updateCartItem, clearCart,
+    addToCart, removeCartItem, updateCartItem, clearCart,
     applyPromo, setPayMethod, selectBranch, selectTable, submitOrder, toggleFaq,
     setUserNote, setPromoInput, setReservePeople, setReserveTime,
   }

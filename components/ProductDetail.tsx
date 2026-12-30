@@ -64,14 +64,15 @@ export default function ProductDetail({ productId }: ProductDetailProps) {
       ),
       note,
     ].filter(Boolean) as string[]
-
     const item: CartItem = {
-      id: product.id,
-      name: product.name,
-      price: unitPrice,
-      qty,
-      note: parts.join(' • '),
-    }
+  id: product.id,
+  name: product.name,
+  price: unitPrice,
+  qty,
+  note: parts.join(' • '),
+  img: product.img,
+}
+addToCart(item)
     addToCart(item)
     showToast(`${toFa(qty)} عدد ${product.name} به سبد اضافه شد`)
   }

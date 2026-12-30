@@ -1,5 +1,5 @@
 'use client'
-import { useEffect } from 'react'
+import Link from 'next/link'
 import { useApp } from '@/lib/context'
 import { toFa } from '@/lib/utils'
 
@@ -13,32 +13,15 @@ function ModalShell({
   children: React.ReactNode
 }) {
   const { openModalId, closeModal } = useApp()
-  useEffect(() => {
-    if (openModalId !== id) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeModal()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = prev
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [id, openModalId, closeModal])
-
   if (openModalId !== id) return null
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
       className="fixed inset-0 z-50 bg-[rgba(45,33,28,0.6)] backdrop-blur-[8px] flex items-end justify-center md:grid md:place-items-center md:p-5"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeModal()
       }}
     >
-      <div className="w-full max-w-full md:w-[min(480px,100%)] md:max-w-[480px] bg-cafe-card border-t border-cafe-line-soft md:border md:border-cafe-line-soft shadow-[0_-8px_32px_rgba(45,33,28,0.22)] md:shadow-[0_20px_50px_rgba(45,33,28,0.22)] p-4 md:p-6 flex flex-col gap-4 max-h-[92dvh] md:max-h-[90vh] overflow-y-auto overscroll-contain rounded-t-xl md:rounded-none">
+      <div className="w-full max-w-full md:w-[min(480px,100%)] md:max-w-[480px] bg-cafe-card border-t border-cafe-line-soft md:border md:border-cafe-line-soft shadow-[0_-8px_32px_rgba(45,33,28,0.22)] md:shadow-[0_20px_50px_rgba(45,33,28,0.22)] p-5 md:p-6 flex flex-col gap-4 max-h-[88vh] md:max-h-[90vh] overflow-y-auto rounded-t-xl md:rounded-none">
         <div className="flex justify-between items-center gap-3">
           <h3 className="text-lg font-bold text-cafe-ink">{title}</h3>
           <button
@@ -97,6 +80,7 @@ export default function Modals() {
     jumpToCategory,
     products,
     branches,
+    orderMode,
   } = useApp()
 
   const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0)
@@ -308,7 +292,9 @@ export default function Modals() {
       {/* Cart & Checkout Modal */}
       <ModalShell
         id="cart-modal"
-        title={`سبد سفارش شما (حضوری • میز ${currentTable})`}
+        title={`سبد سفارش شما (${
+          orderMode === 'dinein' ? `حضوری • میز ${currentTable}` : 'بیرون‌بر'
+        })`}
       >
         <ul className="list-none flex flex-col gap-3 border-y border-cafe-line py-3.5 max-h-[200px] overflow-y-auto">
           {cart.length === 0 ? (
@@ -361,7 +347,7 @@ export default function Modals() {
           <button
             type="button"
             className="px-5 py-3 text-[11px] font-semibold bg-cafe-card border border-cafe-line-strong text-cafe-ink hover:border-cafe-rose hover:bg-cafe-rose-soft transition"
-            onClick={applyPromo}
+            onClick={() => applyPromo()}
           >
             اعمال
           </button>
@@ -433,6 +419,15 @@ export default function Modals() {
             </div>
           </div>
         )}
+
+        {/* لینک به صفحه‌ی کامل سبد خرید */}
+        <Link
+          href="/cart"
+          onClick={closeModal}
+          className="px-5 py-3 text-[11px] font-semibold bg-cafe-card border border-cafe-line-strong text-cafe-ink hover:border-cafe-rose hover:bg-cafe-rose-soft transition inline-flex items-center justify-center gap-2"
+        >
+          بررسی کامل سفارش در صفحه سبد خرید →
+        </Link>
 
         <div className="flex gap-2.5">
           <button

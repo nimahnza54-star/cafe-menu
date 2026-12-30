@@ -44,7 +44,7 @@ export default function Combos() {
                   <button
                     type="button"
                     className="px-3.5 md:px-5 py-2.5 md:py-3 text-[10px] md:text-[11px] font-bold bg-gradient-to-br from-cafe-rose to-cafe-rose-dark text-cafe-card border border-cafe-rose inline-flex items-center gap-2 cursor-pointer shadow-[0_8px_22px_rgba(140,63,69,0.24)] hover:bg-cafe-rose-dark transition min-h-[40px]"
-                    onClick={() => addComboToCart(combo.cartName, combo.newPrice)}
+                    onClick={() => addComboToCart(combo.cartName, combo.newPrice, combo.img)}
                   >
                     افزودن پکیج ←
                   </button>

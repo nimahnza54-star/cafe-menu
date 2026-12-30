@@ -1,4 +1,5 @@
 'use client'
+import { useEffect } from 'react'
 import { useApp } from '@/lib/context'
 import { toFa } from '@/lib/utils'
 
@@ -12,15 +13,32 @@ function ModalShell({
   children: React.ReactNode
 }) {
   const { openModalId, closeModal } = useApp()
+  useEffect(() => {
+    if (openModalId !== id) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeModal()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prev
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [id, openModalId, closeModal])
+
   if (openModalId !== id) return null
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
       className="fixed inset-0 z-50 bg-[rgba(45,33,28,0.6)] backdrop-blur-[8px] flex items-end justify-center md:grid md:place-items-center md:p-5"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeModal()
       }}
     >
-      <div className="w-full max-w-full md:w-[min(480px,100%)] md:max-w-[480px] bg-cafe-card border-t border-cafe-line-soft md:border md:border-cafe-line-soft shadow-[0_-8px_32px_rgba(45,33,28,0.22)] md:shadow-[0_20px_50px_rgba(45,33,28,0.22)] p-5 md:p-6 flex flex-col gap-4 max-h-[88vh] md:max-h-[90vh] overflow-y-auto rounded-t-xl md:rounded-none">
+      <div className="w-full max-w-full md:w-[min(480px,100%)] md:max-w-[480px] bg-cafe-card border-t border-cafe-line-soft md:border md:border-cafe-line-soft shadow-[0_-8px_32px_rgba(45,33,28,0.22)] md:shadow-[0_20px_50px_rgba(45,33,28,0.22)] p-4 md:p-6 flex flex-col gap-4 max-h-[92dvh] md:max-h-[90vh] overflow-y-auto overscroll-contain rounded-t-xl md:rounded-none">
         <div className="flex justify-between items-center gap-3">
           <h3 className="text-lg font-bold text-cafe-ink">{title}</h3>
           <button

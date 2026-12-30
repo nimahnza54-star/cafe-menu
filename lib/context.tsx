@@ -77,7 +77,7 @@ interface AppContextValue {
   addToCart: (item: CartItem) => void
   removeCartItem: (idx: number) => void
   updateCartItem: (idx: number, delta: number) => void
-  clearCart: () => void
+  clearCart: (silent?: boolean) => void
   applyPromo: (code?: string) => void
   setPayMethod: (m: 'online' | 'pos') => void
   selectBranch: (name: string) => void
@@ -339,12 +339,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     })
   }
 
-  const clearCart = () => {
-    setCart([])
-    setPromoDiscount(0)
-    setOrderSubmitted(false)
-    showToast('سبد خرید خالی شد')
-  }
+  const clearCart = useCallback(
+    (silent?: boolean) => {
+      setCart([])
+      setPromoDiscount(0)
+      setOrderSubmitted(false)
+      if (!silent) showToast('سبد خرید خالی شد')
+    },
+    [showToast]
+  )
 
   const applyPromo = (code?: string) => {
     const c = (code ?? promoInput).trim().toUpperCase()

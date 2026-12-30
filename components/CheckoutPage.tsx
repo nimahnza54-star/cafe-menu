@@ -115,8 +115,8 @@ export default function CheckoutPage() {
     : ''
 
   const handlePay = () => {
-    showToast('در حال انتقال به درگاه پرداخت...')
-    // TODO: router.push('/payment-result') وقتی صفحه‌ش ساخته شد
+    // شبیه‌سازی پرداخت موفق → می‌ره به صفحه‌ی نتیجه
+    router.push('/payment-result?status=success')
   }
 
   return (

@@ -1,4 +1,4 @@
-صفحه تسویه حساب و پرداخت 
+صفحه تسویه حساب و پرداخت ***
 
 اینجا باید بک اند وصل بشه تا صفحه مورد نظر بیاد 
 1. app/checkout/page.tsx
@@ -6,3 +6,27 @@
 3.app/api/payment-methods/route.ts
 4.lib/api/payment-methods.ts
 5.mock/payment-methods.json
+
+و اینکه git کامیت ما اینه :
+git commit -m 'checkout page and this is backend requrired'
+
+
+
+
+
+*** صفحه نتیجه پرداخت 
+
+این صفحه را ساختم منتا باید صفحه درگاه پرداخت
+ساخته بشه اونم توسط بک اند و وقتی پرداخت تو درگاه انجام شد به این صفحه منتقل کنه حتما 
+
+
+1.app/api/payment-result/route.ts
+2.app/payment-result/page.tsx
+3.components/paymentResultPage.tsx
+4.lib/api/payment-result.ts
+5.mock/payment-result.json
+
+
+ولی خب من فعلا برای اینکار اومدم شماره موبایل فیک و کد فیک ساختم در حدی که لاگین الکی بشه 
+
+ شماره 09123456789 + کد 123456

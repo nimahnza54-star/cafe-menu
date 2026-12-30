@@ -430,13 +430,13 @@ export default function Modals() {
         </Link>
 
         <div className="flex gap-2.5">
-          <button
-            type="button"
-            className="px-5 py-3 text-[11px] font-semibold bg-cafe-card border border-cafe-line-strong text-cafe-ink hover:border-cafe-rose hover:bg-cafe-rose-soft transition"
-            onClick={clearCart}
-          >
-            خالی کردن
-          </button>
+        <button
+  type="button"
+  className="..."
+  onClick={() => clearCart()}
+>
+  خالی کردن
+</button>
           {!orderSubmitted && (
             <button
               type="button"

@@ -16,7 +16,8 @@ export default function CartPage() {
     promoDiscount, promoInput, setPromoInput, applyPromo,
     updateCartItem, removeCartItem, clearCart,
     orderMode, setOrderMode, currentBranch, currentTable,
-    openModal, showToast, addToCart,  isLoggedIn
+    openModal, showToast, addToCart,
+    isLoggedIn,
   } = useApp()
 
   const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0)
@@ -54,12 +55,13 @@ export default function CartPage() {
   }
 
   const proceedCheckout = () => {
-  if (!isLoggedIn) {
-    router.push('/auth?redirect=/checkout')
-    return
+    if (!isLoggedIn) {
+      router.push('/auth?redirect=/checkout')
+      return
+    }
+    router.push('/checkout')
   }
-  router.push('/checkout')
-}
+
   if (loading) {
     return (
       <div className="min-h-screen bg-cafe-bg flex items-center justify-center">
@@ -112,12 +114,12 @@ export default function CartPage() {
             </h1>
           </div>
 
-          <button
-            type="button"
-            onClick={clearCart}
-            disabled={cart.length === 0}
-            className="inline-flex items-center gap-1 px-3 md:px-4 py-2 rounded-full bg-cafe-photo/75 border border-cafe-line-strong/45 text-cafe-rose hover:bg-cafe-photo transition-colors text-[11px] md:text-[12px] font-semibold shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
+             <button
+  type="button"
+  onClick={() => clearCart()}
+  disabled={cart.length === 0}
+  className="..."
+>
             <span className="material-symbols-outlined text-[16px] md:text-[18px]">delete_sweep</span>
             <span className="hidden sm:inline">خالی کردن سبد</span>
           </button>

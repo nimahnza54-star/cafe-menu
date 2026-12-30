@@ -1,0 +1,11 @@
+{
+  "orderId": "AURA-9042",
+  "referenceNumber": "492817305612",
+  "amount": 608200,
+  "gateway": "درگاه آنلاین زرین‌پال",
+  "time": "۰۰:۰۲ بامداد",
+  "bonusPoints": 22,
+  "table": "۰۷",
+  "estimatedTime": 12,
+  "failureReason": "لغو یا خطای بانک صادرکننده"
+}

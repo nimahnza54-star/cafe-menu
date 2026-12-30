@@ -605,6 +605,13 @@ export default function Modals() {
             درخواست صورت‌حساب
           </button>
         </div>
+        <Link
+  href="/service"
+  onClick={closeModal}
+  className="px-5 py-3 text-[11px] font-semibold bg-cafe-card border border-cafe-line-strong text-cafe-ink hover:border-cafe-rose hover:bg-cafe-rose-soft transition inline-flex items-center justify-center gap-2"
+>
+  صفحه‌ی کامل سرویس میز و وای‌فای →
+</Link>
       </ModalShell>
 
       {/* Loyalty / OTP Modal */}

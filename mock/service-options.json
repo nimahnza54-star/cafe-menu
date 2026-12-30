@@ -1,0 +1,52 @@
+{
+  "wifi": {
+    "ssid": "Aura_Cafe_Guest",
+    "password": "Aura@2026",
+    "active": true,
+    "subtitle": "فیبر نوری اختصاصی مهمانان"
+  },
+  "quickRequests": [
+    {
+      "id": "waiter",
+      "icon": "notifications_active",
+      "title": "فراخوانی سالن‌دار",
+      "subtitle": "حضور فوری کنار میز",
+      "color": "rose"
+    },
+    {
+      "id": "water",
+      "icon": "water_drop",
+      "title": "آب خنک و لیوان",
+      "subtitle": "سرو رایگان تصفیه‌شده",
+      "color": "espresso2"
+    },
+    {
+      "id": "napkin",
+      "icon": "restaurant",
+      "title": "دستمال و قاشق",
+      "subtitle": "ارسال به میز",
+      "color": "espresso2"
+    },
+    {
+      "id": "pos",
+      "icon": "point_of_sale",
+      "title": "کارت‌خوان سیار",
+      "subtitle": "تسویه در میز",
+      "color": "espresso2"
+    },
+    {
+      "id": "clean",
+      "icon": "cleaning_services",
+      "title": "تمیز کردن میز",
+      "subtitle": "درخواست نظافت میز",
+      "color": "rose"
+    },
+    {
+      "id": "charger",
+      "icon": "bolt",
+      "title": "شارژر و برق",
+      "subtitle": "Type-C / Lightning",
+      "color": "espresso2"
+    }
+  ]
+}

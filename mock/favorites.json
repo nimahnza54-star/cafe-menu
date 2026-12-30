@@ -1,0 +1,32 @@
+{
+  "items": [
+    {
+      "id": 101,
+      "name": "لاته آورا کلاسیک",
+      "savedSettings": "شیر جو دوسر، دبل شات اسپرسو",
+      "price": 105000,
+      "img": "/images/latte.jpg"
+    },
+    {
+      "id": 102,
+      "name": "ماچا لاته سرد",
+      "savedSettings": "بدون شکر، یخ کم، شیر بادام",
+      "price": 115000,
+      "img": "/images/matcha.jpg"
+    },
+    {
+      "id": 103,
+      "name": "کروسان بادام برشته",
+      "savedSettings": "گرم سرو شود",
+      "price": 95000,
+      "img": "/images/pastry.jpg"
+    },
+    {
+      "id": 104,
+      "name": "چیزکیک باسک وانیلی",
+      "savedSettings": "همراه با سس کارامل نمکی",
+      "price": 120000,
+      "img": "/images/cheesecake.jpg"
+    }
+  ]
+}

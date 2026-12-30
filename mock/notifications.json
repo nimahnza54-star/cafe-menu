@@ -1,0 +1,44 @@
+{
+  "notifications": [
+    {
+      "id": "n1",
+      "category": "order",
+      "variant": "solid-rose",
+      "icon": "coffee_maker",
+      "title": "سفارش #AURA-9042 در حال آماده‌سازی است",
+      "description": "باریستا آرمان در حال عصاره‌گیری لاته آورا و آماده‌سازی شیرینی‌های میز ۰۷ است.",
+      "time": "هم‌اکنون",
+      "unread": false
+    },
+    {
+      "id": "n2",
+      "category": "club",
+      "variant": "outline-rose",
+      "icon": "stars",
+      "title": "+۲۲ امتیاز باشگاه مشتریان کافه آورا اضافه شد",
+      "description": "موجودی جدید شما ۱۴۲ امتیاز است (۵۸ امتیاز تا سطح نئون طلایی).",
+      "time": "۲ دقیقه پیش",
+      "unread": true
+    },
+    {
+      "id": "n3",
+      "category": "club",
+      "variant": "outline-espresso",
+      "icon": "local_offer",
+      "title": "۱۵٪ تخفیف ویژه نوشیدنی‌های سرد شبانه",
+      "description": "امشب از ساعت ۲۳ تا ۲ بامداد همراه با موسیقی زنده در شعبه فرشته.",
+      "time": "۲ ساعت پیش",
+      "unread": false
+    },
+    {
+      "id": "n4",
+      "category": "order",
+      "variant": "outline-muted",
+      "icon": "check_circle",
+      "title": "سفارش #AURA-8910 با موفقیت تحویل داده شد",
+      "description": "نظر خود را درباره این سفارش ثبت کنید و ۱۰ امتیاز هدیه بگیرید.",
+      "time": "۴ روز پیش",
+      "unread": false
+    }
+  ]
+}

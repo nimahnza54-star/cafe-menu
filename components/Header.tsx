@@ -62,16 +62,12 @@ export default function Header() {
 
   const closeMenu = () => setMenuOpen(false)
 
-  // Smart click handler:
-  // - on home page: smooth scroll to section for `/#xxx` links
-  // - on other pages: let Link navigate to home + hash (Next.js handles scroll)
-  // - for /search and other page links: let Link handle client navigation
   const handleNavClick = (e: React.MouseEvent, href: string) => {
     closeMenu()
     if (typeof window === 'undefined') return
     if (href.startsWith('/#') && window.location.pathname === '/') {
       e.preventDefault()
-      const hash = href.slice(1) // '/#coffee' → '#coffee'
+      const hash = href.slice(1)
       const el = document.querySelector(hash)
       if (el) el.scrollIntoView({ behavior: 'smooth' })
     }
@@ -138,7 +134,7 @@ export default function Header() {
             ))}
           </nav>
 
-          {/* Tools — desktop (lg+) only: full row */}
+          {/* Tools — desktop (lg+) only */}
           <div className="hidden lg:flex items-center gap-2 text-cafe-espresso2 text-[11px] shrink-0">
             {/* Branch pill */}
             <button
@@ -170,14 +166,13 @@ export default function Header() {
               سرویس میز
             </button>
 
-            {/* Loyalty — desktop only */}
-            <button
-              type="button"
+            {/* Loyalty — desktop only → Link to /loyalty */}
+            <Link
+              href="/loyalty"
               className="hidden lg:inline-flex h-9 px-[11px] border border-cafe-line bg-cafe-card text-cafe-ink items-center gap-1.5 cursor-pointer text-[11px] whitespace-nowrap hover:border-cafe-rose hover:bg-cafe-rose-soft transition"
-              onClick={() => openModal('loyalty-modal')}
             >
               باشگاه
-            </button>
+            </Link>
 
             {/* User / Login — desktop */}
             {mounted && (
@@ -391,14 +386,14 @@ export default function Header() {
               >
                 سرویس میز
               </button>
-              {/* Loyalty */}
-              <button
-                type="button"
+              {/* Loyalty — mobile → Link to /loyalty */}
+              <Link
+                href="/loyalty"
+                onClick={closeMenu}
                 className="w-full h-11 flex items-center justify-center border border-cafe-line bg-cafe-card text-cafe-ink text-[13px] cursor-pointer hover:border-cafe-rose hover:bg-cafe-rose-soft transition"
-                onClick={() => openModal('loyalty-modal')}
               >
                 باشگاه
-              </button>
+              </Link>
               {/* Cart */}
               <button
                 type="button"

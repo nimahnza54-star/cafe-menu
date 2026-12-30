@@ -1,0 +1,66 @@
+{
+  "points": 142,
+  "tier": "نئون نقره‌ای",
+  "nextTier": "نئون طلایی",
+  "nextTierThreshold": 200,
+  "referralCode": "AURA-VIP-07",
+  "referralBonus": 30,
+  "pointValue": 200,
+  "history": [
+    {
+      "id": "h1",
+      "title": "سفارش #AURA-9042",
+      "subtitle": "امشب • لاته آورا + کروسان",
+      "delta": 22,
+      "type": "earn"
+    },
+    {
+      "id": "h2",
+      "title": "سفارش #AURA-8910",
+      "subtitle": "۴ روز پیش • V60 + تیرامیسو",
+      "delta": 45,
+      "type": "earn"
+    },
+    {
+      "id": "h3",
+      "title": "دریافت آیس آمریکانو رایگان",
+      "subtitle": "هفته گذشته • جایزه باشگاه",
+      "delta": -80,
+      "type": "redeem"
+    }
+  ],
+  "rewards": [
+    {
+      "id": 1,
+      "title": "اسپرسو یا آمریکانو رایگان",
+      "desc": "قابل استفاده به‌صورت گرم یا آیس در میز ۰۷.",
+      "cost": 80,
+      "img": "/images/latte.jpg",
+      "icon": null
+    },
+    {
+      "id": 2,
+      "title": "کروسان بادام برشته هدیه",
+      "desc": "پخت تازه روز همراه با پرک بادام و کره فرانسوی.",
+      "cost": 100,
+      "img": "/images/pastry.jpg",
+      "icon": null
+    },
+    {
+      "id": 3,
+      "title": "۵۰٬۰۰۰ تومان تخفیف سفارش",
+      "desc": null,
+      "cost": 200,
+      "img": null,
+      "icon": "confirmation_number"
+    },
+    {
+      "id": 4,
+      "title": "پکیج شبانه VIP دونفره",
+      "desc": "دو نوشیدنی تخصصی + یک دسر انتخابی باریستا.",
+      "cost": 350,
+      "img": "/images/cafe-snow.jpg",
+      "icon": null
+    }
+  ]
+}

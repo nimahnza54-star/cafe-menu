@@ -23,6 +23,12 @@ interface AppContextValue {
   loading: boolean
   error: string | null
 
+  // Auth
+  isLoggedIn: boolean
+  userPhone: string | null
+  login: (phone: string) => void
+  logout: () => void
+
   // UI state
   cart: CartItem[]
   favorites: Set<number>
@@ -126,6 +132,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false))
   }, [])
 
+  // ================== Auth ==================
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [userPhone, setUserPhone] = useState<string | null>(null)
+
+  const login = (phone: string) => {
+    setIsLoggedIn(true)
+    setUserPhone(phone)
+  }
+
+  const logout = () => {
+    setIsLoggedIn(false)
+    setUserPhone(null)
+  }
+
   // ================== UI State ==================
   const [cart, setCart] = useState<CartItem[]>([
     { id: 3, name: 'لته وانیل ماداگاسکار', price: 135000, qty: 1, note: '', img: '/images/latte.jpg' },
@@ -160,14 +180,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const showToast = useCallback((msg: string) => {
     setToast({ msg, show: true })
     if (toastTimer.current) clearTimeout(toastTimer.current)
-    toastTimer.current = setTimeout(() => setToast(t => ({ ...t, show: false })), 2200)
+    toastTimer.current = setTimeout(() => setToast((t) => ({ ...t, show: false })), 2200)
   }, [])
 
   const toggleFav = (id: number) => {
-    setFavorites(prev => {
+    setFavorites((prev) => {
       const next = new Set(prev)
-      if (next.has(id)) { next.delete(id); showToast('از علاقه‌مندی‌ها حذف شد') }
-      else { next.add(id); showToast('به علاقه‌مندی‌ها اضافه شد') }
+      if (next.has(id)) {
+        next.delete(id)
+        showToast('از علاقه‌مندی‌ها حذف شد')
+      } else {
+        next.add(id)
+        showToast('به علاقه‌مندی‌ها اضافه شد')
+      }
       return next
     })
   }
@@ -185,14 +210,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const setOrderMode = (mode: 'dinein' | 'takeaway') => {
     setOrderModeState(mode)
-    showToast(mode === 'dinein' ? `سفارش حضوری (میز ${currentTable}) فعال شد` : 'سفارش بیرون‌بر فعال شد')
+    showToast(
+      mode === 'dinein'
+        ? `سفارش حضوری (میز ${currentTable}) فعال شد`
+        : 'سفارش بیرون‌بر فعال شد'
+    )
   }
 
   const openModal = (id: ModalId) => setOpenModalId(id)
   const closeModal = () => setOpenModalId(null)
 
   const openProductModal = (id: number) => {
-    const item = products.find(x => x.id === id)
+    const item = products.find((x) => x.id === id)
     if (!item) return
     setModalItem(item)
     setModalQty(1)
@@ -204,61 +233,77 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setOpenModalId('product-modal')
   }
 
-  const changeModalQty = (d: number) => setModalQty(q => Math.max(1, q + d))
+  const changeModalQty = (d: number) => setModalQty((q) => Math.max(1, q + d))
 
   const confirmModalAdd = () => {
     if (!modalItem) return
-    const mods = [sizeLabel, milkLabel !== 'شیر معمولی' ? milkLabel : '', userNote].filter(Boolean).join(' • ')
-    setCart(prev => [...prev, {
-      id: modalItem.id,
-      name: modalItem.name,
-      price: modalItem.price + sizeExtra + milkExtra,
-      qty: modalQty,
-      note: mods,
-      img: modalItem.img,
-    }])
+    const mods = [sizeLabel, milkLabel !== 'شیر معمولی' ? milkLabel : '', userNote]
+      .filter(Boolean)
+      .join(' • ')
+    setCart((prev) => [
+      ...prev,
+      {
+        id: modalItem.id,
+        name: modalItem.name,
+        price: modalItem.price + sizeExtra + milkExtra,
+        qty: modalQty,
+        note: mods,
+        img: modalItem.img,
+      },
+    ])
     closeModal()
     showToast(`${modalItem.name} به سبد اضافه شد`)
   }
 
   const quickAdd = (id: number) => {
-    const item = products.find(x => x.id === id)
+    const item = products.find((x) => x.id === id)
     if (!item || !item.available) return
-    setCart(prev => {
-      const existing = prev.find(c => c.id === id && !c.note)
-      if (existing) return prev.map(c => c.id === id && !c.note ? { ...c, qty: c.qty + 1 } : c)
-      return [...prev, { id: item.id, name: item.name, price: item.price, qty: 1, note: '', img: item.img }]
+    setCart((prev) => {
+      const existing = prev.find((c) => c.id === id && !c.note)
+      if (existing)
+        return prev.map((c) =>
+          c.id === id && !c.note ? { ...c, qty: c.qty + 1 } : c
+        )
+      return [
+        ...prev,
+        { id: item.id, name: item.name, price: item.price, qty: 1, note: '', img: item.img },
+      ]
     })
     showToast(`${item.name} به سبد اضافه شد`)
   }
 
   const addComboToCart = (name: string, price: number, img?: string) => {
-    setCart(prev => {
-      const existing = prev.find(c => c.name === name)
-      if (existing) return prev.map(c => c.name === name ? { ...c, qty: c.qty + 1 } : c)
+    setCart((prev) => {
+      const existing = prev.find((c) => c.name === name)
+      if (existing)
+        return prev.map((c) =>
+          c.name === name ? { ...c, qty: c.qty + 1 } : c
+        )
       return [...prev, { name, price, qty: 1, note: 'پکیج ویژه فصل', img }]
     })
     showToast(`${name} به سبد اضافه شد`)
   }
 
   const addToCart = (item: CartItem) => {
-    setCart(prev => {
-      const existingIndex = prev.findIndex(c =>
-        c.id === item.id && c.note === item.note && c.price === item.price
+    setCart((prev) => {
+      const existingIndex = prev.findIndex(
+        (c) => c.id === item.id && c.note === item.note && c.price === item.price
       )
       if (existingIndex >= 0) {
-        return prev.map((c, i) => i === existingIndex ? { ...c, qty: c.qty + item.qty } : c)
+        return prev.map((c, i) =>
+          i === existingIndex ? { ...c, qty: c.qty + item.qty } : c
+        )
       }
       return [...prev, item]
     })
   }
 
   const removeCartItem = (idx: number) => {
-    setCart(prev => prev.filter((_, i) => i !== idx))
+    setCart((prev) => prev.filter((_, i) => i !== idx))
   }
 
   const updateCartItem = (idx: number, delta: number) => {
-    setCart(prev => {
+    setCart((prev) => {
       const copy = [...prev]
       copy[idx] = { ...copy[idx], qty: copy[idx].qty + delta }
       if (copy[idx].qty <= 0) copy.splice(idx, 1)
@@ -293,12 +338,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }
 
   const toggleFaq = (idx: number) => {
-    setOpenFaqs(prev => prev.includes(idx) ? prev.filter(i => i !== idx) : [...prev, idx])
+    setOpenFaqs((prev) =>
+      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+    )
   }
 
   const value: AppContextValue = {
     products, combos, origins, reviews, faqs, branches, ticker,
     productOptions, loading, error,
+    isLoggedIn, userPhone, login, logout,
     cart, favorites, activeCat, onlyAvailable, searchQuery, currentBranch, currentTable,
     orderMode, promoDiscount, orderSubmitted, openModalId, toast, modalItem, modalQty,
     sizeExtra, milkExtra, sizeLabel, milkLabel, userNote, openFaqs, promoInput, payMethod,

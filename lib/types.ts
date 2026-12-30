@@ -20,6 +20,7 @@ export interface MenuItem {
   calories?: number
   caffeine?: 'high' | 'medium' | 'low' | 'none'
   hasPlantMilk?: boolean
+    vegan?: boolean 
   longDescription?: string
   detailBadge?: string
 }

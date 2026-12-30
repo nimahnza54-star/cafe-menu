@@ -1,13 +1,15 @@
 'use client'
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useApp } from '@/lib/context'
 import { toFa } from '@/lib/utils'
 
 const NAV_LINKS = [
-  { href: '#coffee', label: 'منو و سفارش' },
-  { href: '#story', label: 'داستان ما' },
-  { href: '#roastery', label: 'رُستری' },
-  { href: '#visit', label: 'شعبه و تماس' },
+  { href: '/#coffee', label: 'منو و سفارش' },
+  { href: '/search', label: 'جست‌وجوی پیشرفته' },
+  { href: '/#story', label: 'داستان ما' },
+  { href: '/#roastery', label: 'رُستری' },
+  { href: '/#visit', label: 'شعبه و تماس' },
 ]
 
 export default function Header() {
@@ -55,10 +57,19 @@ export default function Header() {
 
   const closeMenu = () => setMenuOpen(false)
 
-  const goTo = (href: string) => {
+  // Smart click handler:
+  // - on home page: smooth scroll to section for `/#xxx` links
+  // - on other pages: let Link navigate to home + hash (Next.js handles scroll)
+  // - for /search and other page links: let Link handle client navigation
+  const handleNavClick = (e: React.MouseEvent, href: string) => {
     closeMenu()
-    const el = document.querySelector(href)
-    if (el) el.scrollIntoView({ behavior: 'smooth' })
+    if (typeof window === 'undefined') return
+    if (href.startsWith('/#') && window.location.pathname === '/') {
+      e.preventDefault()
+      const hash = href.slice(1) // '/#coffee' → '#coffee'
+      const el = document.querySelector(hash)
+      if (el) el.scrollIntoView({ behavior: 'smooth' })
+    }
   }
 
   return (
@@ -76,16 +87,19 @@ export default function Header() {
         )}
       </div>
 
-      {/* Header — desktop (lg+) keeps the full bar; mobile (<lg) keeps brand + hamburger */}
+      {/* Header */}
       <header className="h-16 lg:h-[74px] bg-cafe-bg/94 sticky top-0 z-20 border-b border-cafe-line shadow-[0_6px_24px_rgba(45,33,28,0.08)] backdrop-blur-[14px]">
         <div className="wrap h-full flex items-center justify-between gap-2">
           {/* Brand */}
-          <a
+          <Link
             className="flex items-center gap-1.5 lg:gap-2 font-extrabold text-[13px] lg:text-[15px] whitespace-nowrap text-cafe-ink shrink-0"
-            href="#"
+            href="/"
             onClick={(e) => {
-              e.preventDefault()
-              window.scrollTo({ top: 0, behavior: 'smooth' })
+              closeMenu()
+              if (typeof window !== 'undefined' && window.location.pathname === '/') {
+                e.preventDefault()
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }
             }}
           >
             <span className="w-6 h-6 lg:w-7 lg:h-7 rounded-full border border-cafe-rose grid place-items-center text-cafe-rose bg-cafe-rose-soft text-[11px] lg:text-[13px]">
@@ -93,14 +107,19 @@ export default function Header() {
             </span>
             <span className="hidden lg:inline">رُستری آورا</span>
             <span className="lg:hidden">آورا</span>
-          </a>
+          </Link>
 
           {/* Nav — desktop (lg+) only */}
           <nav className="hidden lg:flex gap-[18px] text-cafe-espresso2 text-xs">
             {NAV_LINKS.map((l) => (
-              <a key={l.href} className="whitespace-nowrap hover:text-cafe-rose transition" href={l.href}>
+              <Link
+                key={l.href}
+                className="whitespace-nowrap hover:text-cafe-rose transition"
+                href={l.href}
+                onClick={(e) => handleNavClick(e, l.href)}
+              >
                 {l.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
@@ -170,12 +189,13 @@ export default function Header() {
             </button>
 
             {/* Shop — desktop only */}
-            <a
+            <Link
               className="hidden lg:inline-flex h-9 items-center bg-cafe-espresso text-cafe-card px-3.5 font-bold text-[11px] whitespace-nowrap shadow-[0_4px_14px_rgba(52,35,29,0.22)] hover:bg-cafe-espresso2 transition"
-              href="#coffee"
+              href="/#coffee"
+              onClick={(e) => handleNavClick(e, '/#coffee')}
             >
               سفارش ↗
-            </a>
+            </Link>
           </div>
 
           {/* Mobile / tablet: hamburger only (< lg) */}
@@ -232,7 +252,15 @@ export default function Header() {
               onClick={closeMenu}
               className="w-9 h-9 border border-cafe-line bg-cafe-card text-cafe-ink grid place-items-center cursor-pointer hover:border-cafe-rose hover:bg-cafe-rose-soft transition"
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
                 <path d="M6 6l12 12M18 6L6 18" />
               </svg>
             </button>
@@ -242,18 +270,15 @@ export default function Header() {
             <ul className="flex flex-col gap-1">
               {NAV_LINKS.map((l, i) => (
                 <li key={l.href}>
-                  <a
+                  <Link
                     href={l.href}
-                    onClick={(e) => {
-                      e.preventDefault()
-                      goTo(l.href)
-                    }}
+                    onClick={(e) => handleNavClick(e, l.href)}
                     className="flex items-center justify-between px-3 py-3.5 text-[14px] font-bold text-cafe-ink bg-cafe-card border border-cafe-line hover:border-cafe-rose hover:bg-cafe-rose-soft transition min-h-[48px]"
                     style={{ animationDelay: `${i * 40}ms` }}
                   >
                     {l.label}
                     <span className="text-cafe-rose">←</span>
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -274,7 +299,9 @@ export default function Header() {
                 onClick={() => openModal('fav-modal')}
               >
                 <span>♥</span>
-                <b className="bg-cafe-rose-soft text-cafe-rose px-1.5 py-px text-[13px] tabular-nums">{toFa(favorites.size)}</b>
+                <b className="bg-cafe-rose-soft text-cafe-rose px-1.5 py-px text-[13px] tabular-nums">
+                  {toFa(favorites.size)}
+                </b>
                 <span>علاقه‌مندی‌ها ({toFa(favorites.size)})</span>
               </button>
               {/* Service */}
@@ -300,20 +327,19 @@ export default function Header() {
                 onClick={() => openModal('cart-modal')}
               >
                 <span>سبد</span>
-                <b className="bg-cafe-rose text-cafe-card px-[7px] py-px text-[13px] tabular-nums">{toFa(count)}</b>
+                <b className="bg-cafe-rose text-cafe-card px-[7px] py-px text-[13px] tabular-nums">
+                  {toFa(count)}
+                </b>
                 <span className="tabular-nums">{toFa(finalTotal)} ت</span>
               </button>
               {/* Shop */}
-              <a
-                href="#coffee"
-                onClick={(e) => {
-                  e.preventDefault()
-                  goTo('#coffee')
-                }}
+              <Link
+                href="/#coffee"
+                onClick={(e) => handleNavClick(e, '/#coffee')}
                 className="w-full h-11 flex items-center justify-center bg-cafe-espresso text-cafe-card px-3.5 font-bold text-[13px] whitespace-nowrap shadow-[0_4px_14px_rgba(52,35,29,0.22)] hover:bg-cafe-espresso2 transition"
               >
                 سفارش ↗
-              </a>
+              </Link>
               {orderSubmitted && (
                 <button
                   type="button"

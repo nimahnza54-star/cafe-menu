@@ -1,0 +1,15 @@
+{
+  "gateways": [
+    { "id": "zarinpal", "label": "درگاه زرین‌پال" },
+    { "id": "behpardakht", "label": "به‌پرداخت ملت" },
+    { "id": "saman", "label": "بانک سامان" }
+  ],
+  "wallet": {
+    "balance": 450000,
+    "currency": "IRT"
+  },
+  "loyalty": {
+    "points": 120,
+    "maxDiscount": 24000
+  }
+}

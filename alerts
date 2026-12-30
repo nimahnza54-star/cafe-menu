@@ -1,0 +1,8 @@
+صفحه تسویه حساب و پرداخت 
+
+اینجا باید بک اند وصل بشه تا صفحه مورد نظر بیاد 
+1. app/checkout/page.tsx
+2.components/CheckoutPage.tsx
+3.app/api/payment-methods/route.ts
+4.lib/api/payment-methods.ts
+5.mock/payment-methods.json

@@ -22,6 +22,11 @@ export default function Header() {
     orderSubmitted,
     openModal,
     ticker,
+    isLoggedIn,
+    userPhone,
+    logout,
+    mounted,
+    showToast,
   } = useApp()
 
   const [menuOpen, setMenuOpen] = useState(false)
@@ -71,6 +76,16 @@ export default function Header() {
       if (el) el.scrollIntoView({ behavior: 'smooth' })
     }
   }
+
+  const handleLogout = () => {
+    logout()
+    closeMenu()
+    showToast('از حساب خارج شدید')
+  }
+
+  const maskedPhone = userPhone
+    ? `${userPhone.slice(0, 4)}***${userPhone.slice(7)}`
+    : ''
 
   return (
     <>
@@ -164,6 +179,35 @@ export default function Header() {
               باشگاه
             </button>
 
+            {/* User / Login — desktop */}
+            {mounted && (
+              isLoggedIn ? (
+                <div className="inline-flex items-center gap-1">
+                  <span className="h-9 px-2.5 border border-cafe-rose bg-cafe-rose-soft text-cafe-rose text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <span className="material-symbols-outlined text-[16px]">account_circle</span>
+                    <span dir="ltr" className="tabular-nums">{maskedPhone}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="h-9 w-9 grid place-items-center border border-cafe-line bg-cafe-card text-cafe-muted hover:text-cafe-rose hover:border-cafe-rose transition cursor-pointer"
+                    aria-label="خروج"
+                    title="خروج از حساب"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">logout</span>
+                  </button>
+                </div>
+              ) : (
+                <Link
+                  href="/auth?redirect=/"
+                  className="h-9 px-3 border border-cafe-rose bg-cafe-rose-soft text-cafe-rose text-[11px] font-semibold inline-flex items-center gap-1.5 hover:bg-cafe-rose hover:text-cafe-card transition whitespace-nowrap"
+                >
+                  <span className="material-symbols-outlined text-[16px]">login</span>
+                  ورود
+                </Link>
+              )
+            )}
+
             {/* Active order — desktop only */}
             {orderSubmitted && (
               <button
@@ -198,8 +242,14 @@ export default function Header() {
             </Link>
           </div>
 
-          {/* Mobile / tablet: hamburger only (< lg) */}
-          <div className="flex lg:hidden items-center shrink-0">
+          {/* Mobile / tablet: user badge + hamburger (< lg) */}
+          <div className="flex lg:hidden items-center gap-1.5 shrink-0">
+            {mounted && isLoggedIn && (
+              <span className="h-9 px-2 border border-cafe-rose bg-cafe-rose-soft text-cafe-rose text-[10px] font-semibold inline-flex items-center gap-1 whitespace-nowrap">
+                <span className="material-symbols-outlined text-[15px]">account_circle</span>
+                <span dir="ltr" className="tabular-nums hidden sm:inline">{maskedPhone}</span>
+              </span>
+            )}
             <button
               type="button"
               aria-label={menuOpen ? 'بستن منو' : 'باز کردن منو'}
@@ -284,6 +334,35 @@ export default function Header() {
             </ul>
 
             <div className="mt-4 pt-4 border-t border-cafe-line flex flex-col gap-2">
+              {/* User — mobile */}
+              {mounted && (
+                isLoggedIn ? (
+                  <>
+                    <div className="w-full h-11 flex items-center justify-center gap-2 border border-cafe-rose bg-cafe-rose-soft text-cafe-rose text-[13px] font-semibold">
+                      <span className="material-symbols-outlined text-[18px]">account_circle</span>
+                      <span dir="ltr" className="tabular-nums">{maskedPhone}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="w-full h-11 flex items-center justify-center gap-2 border border-cafe-line bg-cafe-card text-cafe-muted text-[13px] cursor-pointer hover:border-cafe-rose hover:bg-cafe-rose-soft transition"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">logout</span>
+                      خروج از حساب
+                    </button>
+                  </>
+                ) : (
+                  <Link
+                    href="/auth?redirect=/"
+                    onClick={closeMenu}
+                    className="w-full h-11 flex items-center justify-center gap-2 bg-cafe-rose text-cafe-card text-[13px] font-semibold hover:bg-cafe-rose-dark transition"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">login</span>
+                    ورود / ثبت‌نام
+                  </Link>
+                )
+              )}
+
               {/* Branch / table */}
               <button
                 type="button"

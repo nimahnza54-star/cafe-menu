@@ -26,6 +26,7 @@ interface AppContextValue {
   // Auth
   isLoggedIn: boolean
   userPhone: string | null
+  mounted: boolean
   login: (phone: string) => void
   logout: () => void
 
@@ -135,16 +136,43 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // ================== Auth ==================
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [userPhone, setUserPhone] = useState<string | null>(null)
+  const [mounted, setMounted] = useState(false)
 
-  const login = (phone: string) => {
+  useEffect(() => {
+    setMounted(true)
+    try {
+      const saved = localStorage.getItem('aura_auth')
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        if (parsed?.phone) {
+          setIsLoggedIn(true)
+          setUserPhone(parsed.phone)
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, [])
+
+  const login = useCallback((phone: string) => {
     setIsLoggedIn(true)
     setUserPhone(phone)
-  }
+    try {
+      localStorage.setItem('aura_auth', JSON.stringify({ phone }))
+    } catch {
+      // ignore
+    }
+  }, [])
 
-  const logout = () => {
+  const logout = useCallback(() => {
     setIsLoggedIn(false)
     setUserPhone(null)
-  }
+    try {
+      localStorage.removeItem('aura_auth')
+    } catch {
+      // ignore
+    }
+  }, [])
 
   // ================== UI State ==================
   const [cart, setCart] = useState<CartItem[]>([
@@ -346,7 +374,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value: AppContextValue = {
     products, combos, origins, reviews, faqs, branches, ticker,
     productOptions, loading, error,
-    isLoggedIn, userPhone, login, logout,
+    isLoggedIn, userPhone, mounted, login, logout,
     cart, favorites, activeCat, onlyAvailable, searchQuery, currentBranch, currentTable,
     orderMode, promoDiscount, orderSubmitted, openModalId, toast, modalItem, modalQty,
     sizeExtra, milkExtra, sizeLabel, milkLabel, userNote, openFaqs, promoInput, payMethod,

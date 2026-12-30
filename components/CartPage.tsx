@@ -16,7 +16,7 @@ export default function CartPage() {
     promoDiscount, promoInput, setPromoInput, applyPromo,
     updateCartItem, removeCartItem, clearCart,
     orderMode, setOrderMode, currentBranch, currentTable,
-    openModal, showToast, addToCart,  isLoggedIn,
+    openModal, showToast, addToCart,  isLoggedIn
   } = useApp()
 
   const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0)
@@ -53,12 +53,12 @@ export default function CartPage() {
     })
   }
 
- const proceedCheckout = () => {
+  const proceedCheckout = () => {
   if (!isLoggedIn) {
-    router.push('/auth')
+    router.push('/auth?redirect=/checkout')
     return
   }
-  showToast('در حال انتقال به درگاه پرداخت...')
+  router.push('/checkout')
 }
   if (loading) {
     return (

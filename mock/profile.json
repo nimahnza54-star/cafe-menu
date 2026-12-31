@@ -1,0 +1,25 @@
+{
+  "name": "آریا راد",
+  "email": "aria.rad@auracafe.ir",
+  "phone": "09123456789",
+  "memberSince": "۱۴۰۳",
+  "tier": "نئون نقره‌ای",
+  "preferences": {
+    "milk": "oat",
+    "sugar": "none"
+  },
+  "notifications": {
+    "orderStatus": true,
+    "weeklyOffers": true
+  },
+  "milkOptions": [
+    { "id": "oat", "label": "شیر جو دوسر" },
+    { "id": "almond", "label": "شیر بادام" },
+    { "id": "whole", "label": "شیر تازه کم‌چرب" }
+  ],
+  "sugarOptions": [
+    { "id": "none", "label": "بدون شکر" },
+    { "id": "low", "label": "کم‌شیرین" },
+    { "id": "regular", "label": "معمولی" }
+  ]
+}

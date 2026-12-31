@@ -178,10 +178,14 @@ export default function Header() {
             {mounted && (
               isLoggedIn ? (
                 <div className="inline-flex items-center gap-1">
-                  <span className="h-9 px-2.5 border border-cafe-rose bg-cafe-rose-soft text-cafe-rose text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
-                    <span className="material-symbols-outlined text-[16px]">account_circle</span>
-                    <span dir="ltr" className="tabular-nums">{maskedPhone}</span>
-                  </span>
+                  <Link
+  href="/profile"
+  title="پروفایل و تنظیمات"
+  className="h-9 px-2.5 border border-cafe-rose bg-cafe-rose-soft text-cafe-rose text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap hover:bg-cafe-rose hover:text-cafe-card transition"
+>
+  <span className="material-symbols-outlined text-[16px]">account_circle</span>
+  <span dir="ltr" className="tabular-nums">{maskedPhone}</span>
+</Link>
                   <button
                     type="button"
                     onClick={handleLogout}
@@ -333,10 +337,15 @@ export default function Header() {
               {mounted && (
                 isLoggedIn ? (
                   <>
-                    <div className="w-full h-11 flex items-center justify-center gap-2 border border-cafe-rose bg-cafe-rose-soft text-cafe-rose text-[13px] font-semibold">
-                      <span className="material-symbols-outlined text-[18px]">account_circle</span>
-                      <span dir="ltr" className="tabular-nums">{maskedPhone}</span>
-                    </div>
+                   <Link
+  href="/profile"
+  onClick={closeMenu}
+  title="پروفایل و تنظیمات"
+  className="w-full h-11 flex items-center justify-center gap-2 border border-cafe-rose bg-cafe-rose-soft text-cafe-rose text-[13px] font-semibold hover:bg-cafe-rose hover:text-cafe-card transition"
+>
+  <span className="material-symbols-outlined text-[18px]">account_circle</span>
+  <span dir="ltr" className="tabular-nums">{maskedPhone}</span>
+</Link>
                     <button
                       type="button"
                       onClick={handleLogout}

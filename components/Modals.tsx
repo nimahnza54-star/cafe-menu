@@ -564,6 +564,16 @@ export default function Modals() {
         >
           تأیید انتخاب
         </button>
+
+
+                <Link
+          href="/branch"
+          onClick={closeModal}
+          className="px-5 py-3 text-[11px] font-semibold bg-cafe-card border border-cafe-line-strong text-cafe-ink hover:border-cafe-rose hover:bg-cafe-rose-soft transition inline-flex items-center justify-center gap-2"
+        >
+          مشاهده نقشه کامل میزها →
+        </Link>
+    
       </ModalShell>
 
       {/* Service & Wi-Fi Modal */}

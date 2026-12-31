@@ -1,0 +1,14 @@
+{
+  "zones": ["همه", "سالن اصلی", "تراس شبانه", "VIP"],
+  "tables": [
+    { "id": "۰۱", "zone": "سالن اصلی", "seats": "۲ نفره", "status": "free" },
+    { "id": "۰۲", "zone": "سالن اصلی", "seats": "۴ نفره", "status": "busy" },
+    { "id": "۰۳", "zone": "سالن اصلی", "seats": "۲ نفره", "status": "free" },
+    { "id": "۰۴", "zone": "تراس شبانه", "seats": "۲ نفره", "status": "free" },
+    { "id": "۰۷", "zone": "تراس شبانه", "seats": "۴ نفره", "status": "free" },
+    { "id": "۰۸", "zone": "تراس شبانه", "seats": "۴ نفره", "status": "busy" },
+    { "id": "۰۹", "zone": "VIP", "seats": "۶ نفره", "status": "free" },
+    { "id": "۱۱", "zone": "VIP", "seats": "۶ نفره", "status": "free" },
+    { "id": "۱۲", "zone": "VIP", "seats": "۸ نفره", "status": "busy" }
+  ]
+}

@@ -1,5 +1,6 @@
 'use client'
 import { useApp } from '@/lib/context'
+import Link from 'next/link'
 
 export default function Footer() {
   const { showToast } = useApp()
@@ -20,6 +21,7 @@ export default function Footer() {
               <li><a className="text-[11px] text-[#d8cbbd] hover:text-[#f3d2b3] transition" href="#combos">ست‌های ویژه زمستان</a></li>
               <li><a className="text-[11px] text-[#d8cbbd] hover:text-[#f3d2b3] transition" href="#origins">تک‌خاستگاه‌های هفته</a></li>
               <li><a className="text-[11px] text-[#d8cbbd] hover:text-[#f3d2b3] transition" href="#faq">پرسش‌های متداول</a></li>
+              <li><Link className="text-[11px] text-[#d8cbbd] hover:text-[#f3d2b3] transition" href="/about">درباره و ساعات کاری</Link></li>
             </ul>
           </div>
           <div>

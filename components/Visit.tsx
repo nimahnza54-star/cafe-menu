@@ -1,6 +1,7 @@
 'use client'
 import { useApp } from '@/lib/context'
 import { IMG } from '@/lib/data'
+import Link from 'next/link'
 
 export default function Visit() {
   const { currentBranch, openModal, branches } = useApp()
@@ -38,9 +39,14 @@ export default function Visit() {
             <small className="block text-cafe-rose text-[10px] font-semibold">نشانی</small>
             <b className="block text-[11px] md:text-xs mt-1 text-cafe-ink">{currentAddress}</b>
           </div>
-          <div>
+               <div>
             <small className="block text-cafe-rose text-[10px] font-semibold">ساعات کاری</small>
-            <b className="block text-[11px] md:text-xs mt-1 text-cafe-ink">همه‌روزه · ۰۸:۰۰ تا ۲۴:۰۰</b>
+            <Link
+              href="/about"
+              className="block text-bold text-[11px] md:text-xs mt-1 text-cafe-ink hover:text-cafe-rose transition underline-offset-4 hover:underline"
+            >
+              درباره و ساعات کاری
+            </Link>
           </div>
           <div>
             <small className="block text-cafe-rose text-[10px] font-semibold">تلفن</small>

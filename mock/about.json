@@ -1,0 +1,20 @@
+{
+  "heroImage": "/images/cafe-night.jpg",
+  "branchBadge": "شعبه مرکزی",
+  "branchName": "کافه آورا • شعبه فرشته",
+  "rating": "امتیاز ۴.۹ از ۳۴۰+ مهمان",
+  "openStatus": "هم‌اکنون باز است",
+  "amenities": [
+    { "icon": "wifi", "label": "وای‌فای فیبر نوری رایگان", "color": "tertiary" },
+    { "icon": "deck", "label": "تراس شبانه با موسیقی زنده", "color": "primary" },
+    { "icon": "bolt", "label": "پریز برق کنار تمام میزها", "color": "secondary" },
+    { "icon": "local_parking", "label": "پارکینگ اختصاصی مهمانان", "color": "tertiary" }
+  ],
+  "hours": [
+    { "days": "شنبه تا چهارشنبه", "time": "۰۸:۰۰ تا ۰۱:۰۰ بامداد", "highlight": false },
+    { "days": "پنج‌شنبه و جمعه", "time": "۰۹:۰۰ تا ۰۳:۰۰ بامداد", "highlight": true }
+  ],
+  "phone": "۰۲۱-۲۲۶۵۸۹۰۰",
+  "phoneRaw": "02122658900",
+  "rules": "امکان لغو سفارش پیش از شروع آماده‌سازی باریستا با عودت آنی به کیف پول کافه آورا وجود دارد. برای رزرو میزهای VIP شبانه بیش از ۶ نفر، با پذیرش تماس بگیرید."
+}

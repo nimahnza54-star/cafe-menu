@@ -215,21 +215,31 @@ export default function OrderHistoryPage() {
                     </b>
 
                     {order.status === 'active' ? (
-                      <Link
-                        href={`/orders/${order.id}`}
-                        className="px-4 py-2.5 bg-cafe-rose text-cafe-card text-[11px] font-bold rounded-[12px] hover:bg-cafe-rose-dark transition shadow-[0_8px_22px_rgba(140,63,69,0.24)] min-h-[44px] flex items-center justify-center"
-                      >
-                        پیگیری زنده سفارش
-                      </Link>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => handleReorder(order.id)}
-                        className="px-4 py-2.5 bg-cafe-bg border border-cafe-line-strong text-cafe-rose text-[11px] font-bold rounded-[12px] hover:border-cafe-rose hover:bg-cafe-rose-soft transition min-h-[44px]"
-                      >
-                        سفارش مجدد
-                      </button>
-                    )}
+  <Link
+    href={`/orders/${order.id}`}
+    className="px-4 py-2.5 bg-cafe-rose text-cafe-card text-[11px] font-bold rounded-[12px] hover:bg-cafe-rose-dark transition shadow-[0_8px_22px_rgba(140,63,69,0.24)] min-h-[44px] flex items-center justify-center"
+  >
+    پیگیری زنده سفارش
+  </Link>
+) : (
+  <div className="flex gap-2 flex-wrap">
+    {order.status === 'done' && (
+      <Link
+        href={`/orders/${order.id}/review`}
+        className="px-4 py-2.5 bg-cafe-rose text-cafe-card text-[11px] font-bold rounded-[12px] hover:bg-cafe-rose-dark transition shadow-[0_8px_22px_rgba(140,63,69,0.24)] min-h-[44px] flex items-center justify-center"
+      >
+        ثبت نظر
+      </Link>
+    )}
+    <button
+      type="button"
+      onClick={() => handleReorder(order.id)}
+      className="px-4 py-2.5 bg-cafe-bg border border-cafe-line-strong text-cafe-rose text-[11px] font-bold rounded-[12px] hover:border-cafe-rose hover:bg-cafe-rose-soft transition min-h-[44px]"
+    >
+      سفارش مجدد
+    </button>
+  </div>
+)}
                   </div>
                 </article>
               ))}

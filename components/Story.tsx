@@ -1,3 +1,6 @@
+
+import Link from 'next/link'
+
 export default function Story() {
   return (
     <section className="bg-cafe-bg py-12 md:py-[92px] reveal" id="story">
@@ -20,6 +23,14 @@ export default function Story() {
           </p>
         </div>
       </div>
+
+                <Link
+            href="/story"
+            className="inline-flex mr-60
+            items-center justify-center gap-2 mt-5 md:mt-6 px-4 md:px-5 py-2.5 md:py-3 text-[11px] font-bold rounded-md bg-gradient-to-br from-cafe-rose to-cafe-rose-dark text-cafe-card border border-cafe-rose shadow-[0_8px_22px_rgba(140,63,69,0.24)] hover:bg-cafe-rose-dark transition min-h-[44px]"
+          >
+            اطلاعات بیشتر داستان ←
+          </Link>
     </section>
   )
 }

@@ -3,6 +3,7 @@ import './globals.css'
 import { AppProvider } from '@/lib/context'
 import Toast from '@/components/Toast'
 import Modals from '@/components/Modals'
+import OfflineGuard from '@/components/OfflineGuard'
 
 export const metadata: Metadata = {
   title: 'آورا — رُستری تخصصی قهوه | نسخه کلاسیک کرمی',
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="font-sans">
         <AppProvider>
+            <OfflineGuard />
           {children}
           <Modals />
           <Toast />

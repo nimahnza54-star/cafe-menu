@@ -1,19 +1,7 @@
 import { apiFetch } from './client'
+import type { ProductOptions } from '@/lib/types'
 
-export interface ProductOption {
-  id: string
-  label: string
-  extra: number
-  note?: string
-}
-
-export interface ProductOptions {
-  sizes: ProductOption[]
-  milks: ProductOption[]
-  sweetness: ProductOption[]
-  temperature: ProductOption[]
-  addons: ProductOption[]
-}
+export type { ProductOptions }
 
 export function getProductOptions() {
   return apiFetch<ProductOptions>('/product-options')

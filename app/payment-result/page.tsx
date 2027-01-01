@@ -1,5 +1,10 @@
+import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import PaymentResultPage from '@/components/PaymentResultPage'
+
+export const metadata: Metadata = {
+  title: 'نتیجه پرداخت — کافه آورا',
+}
 
 export default function PaymentResultRoute() {
   return (

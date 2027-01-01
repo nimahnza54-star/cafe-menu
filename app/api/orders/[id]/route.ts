@@ -7,7 +7,8 @@ export async function GET(
 ) {
   await new Promise((r) => setTimeout(r, 200))
 
-  // Demo: همیشه سفارش نمونه رو برمی‌گردونه، ولی orderId رو با پارامتر URL هماهنگ می‌کنه
+  // Demo: ignores actual order lookup, returns sample tracking if not already present.
+  // همیشه سفارش نمونه رو برمی‌گردونه، ولی orderId رو با پارامتر URL هماهنگ می‌کنه
   return NextResponse.json({
     data: { ...data, orderId: params.id },
   })

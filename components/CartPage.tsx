@@ -114,12 +114,13 @@ export default function CartPage() {
             </h1>
           </div>
 
-             <button
-  type="button"
-  onClick={() => clearCart()}
-  disabled={cart.length === 0}
-  className="..."
->
+          <button
+            type="button"
+            onClick={() => clearCart()}
+            disabled={cart.length === 0}
+            aria-label="خالی کردن سبد خرید"
+            className="inline-flex items-center gap-1.5 px-3 md:px-4 py-2 rounded-full bg-cafe-card border border-cafe-line text-cafe-rose text-[11px] md:text-[12px] font-semibold hover:border-cafe-rose hover:bg-cafe-rose-soft transition disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+          >
             <span className="material-symbols-outlined text-[16px] md:text-[18px]">delete_sweep</span>
             <span className="hidden sm:inline">خالی کردن سبد</span>
           </button>
@@ -130,12 +131,14 @@ export default function CartPage() {
       <main className="relative z-[1] max-w-[1200px] w-full mx-auto px-4 md:px-6 py-6 md:py-8">
         {cart.length === 0 ? (
           /* Empty state */
-          <section className="p-6 md:p-8 rounded-[24px] bg-cafe-card/75 backdrop-blur-xl border border-cafe-line-strong/40 flex flex-col items-center text-center gap-3 md:gap-4 max-w-2xl mx-auto">
-            <span className="material-symbols-outlined text-[48px] text-cafe-rose">shopping_bag</span>
-            <h2 className="text-[18px] md:text-[22px] font-bold text-cafe-ink">
+          <section className="p-6 md:p-8 rounded-[24px] bg-cafe-card border border-cafe-line-strong flex flex-col items-center text-center gap-3 md:gap-4 max-w-2xl mx-auto">
+            <div className="w-16 h-16 rounded-full bg-cafe-photo border border-cafe-line-strong flex items-center justify-center text-cafe-rose">
+              <span className="material-symbols-outlined text-[32px]">shopping_bag</span>
+            </div>
+            <h2 className="text-[16px] md:text-[18px] font-bold text-cafe-ink">
               سبد خرید شما خالی است
             </h2>
-            <p className="text-[14px] md:text-[16px] text-cafe-muted leading-[1.7]">
+            <p className="text-[12px] md:text-[13px] text-cafe-muted leading-[1.7]">
               می‌توانید به منوی کافه آورا برگردید یا سفارش نمونه را بازیابی کنید.
             </p>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">

@@ -37,8 +37,8 @@ export default function Products() {
           </p>
         </div>
 
-        <div className="flex flex-col gap-3 mb-4 md:grid md:grid-cols-[auto_1fr_auto] md:gap-3.5 md:items-center md:mb-[18px]">
-          <div className="inline-grid grid-cols-2 p-1 bg-cafe-card border border-cafe-line gap-1 w-full md:w-auto">
+        <div className="flex flex-col gap-3 mb-4 md:gap-3.5 md:mb-[18px]">
+          <div className="inline-grid grid-cols-2 p-1 bg-cafe-card border border-cafe-line gap-1 w-full md:w-auto md:self-start">
             <button
               type="button"
               className={`px-3 md:px-4 py-2 md:py-[9px] text-[11px] font-bold border-0 cursor-pointer whitespace-nowrap transition min-h-[40px] ${orderMode === 'dinein' ? 'bg-cafe-rose text-cafe-card shadow-[0_4px_12px_rgba(140,63,69,0.22)]' : 'bg-transparent text-cafe-muted'}`}
@@ -55,18 +55,19 @@ export default function Products() {
             </button>
           </div>
 
-          <div className="flex gap-2 md:contents">
-            <form className="flex-1 flex items-center gap-2.5 px-3.5 h-11 bg-cafe-card border border-cafe-line focus-within:border-cafe-rose focus-within:ring-[3px] focus-within:ring-cafe-rose/12 transition" role="search" onSubmit={(e) => e.preventDefault()}>
-              <span className="text-cafe-rose text-sm">⌕</span>
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="جست‌وجو..."
-                aria-label="جست‌وجو در منوی کافه"
-                className="w-full bg-transparent border-0 text-cafe-ink text-xs outline-none placeholder:text-cafe-muted/75"
-              />
-            </form>
+          <form className="w-full flex items-center gap-2.5 px-3.5 h-11 bg-cafe-card border border-cafe-line focus-within:border-cafe-rose focus-within:ring-[3px] focus-within:ring-cafe-rose/12 transition" role="search" onSubmit={(e) => e.preventDefault()}>
+            <span className="text-cafe-rose text-sm">⌕</span>
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="جست‌وجو..."
+              aria-label="جست‌وجو در منوی کافه"
+              className="w-full bg-transparent border-0 text-cafe-ink text-xs outline-none placeholder:text-cafe-muted/75"
+            />
+          </form>
+
+          <div className="flex items-center">
             <button
               type="button"
               className={`h-11 px-3 md:px-3.5 border text-[10px] md:text-[11px] cursor-pointer whitespace-nowrap transition ${onlyAvailable ? 'border-cafe-rose text-cafe-rose bg-cafe-rose-soft' : 'border-cafe-line bg-cafe-card text-cafe-muted'}`}
@@ -77,7 +78,7 @@ export default function Products() {
           </div>
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-2 mb-4 md:flex-wrap md:overflow-x-visible md:pb-0 md:mb-7 [&::-webkit-scrollbar]:hidden">
+        <div className="flex flex-wrap gap-2 mb-4 md:mb-7">
           {CHIPS.map((cat) => {
             const isActive = activeCat === cat
             const label = cat === 'fav' ? `♥ علاقه‌مندی‌ها (${toFa(favorites.size)})` : cat === 'all' ? `${CATEGORY_LABELS[cat]} (${toFa(allCount)})` : CATEGORY_LABELS[cat]

@@ -126,6 +126,7 @@ export default function Modals() {
                   </button>
                   <button
                     type="button"
+                    aria-label={`حذف ${item.name} از علاقه‌مندی‌ها`}
                     className="w-7 h-7 border border-cafe-line bg-cafe-card text-cafe-rose"
                     onClick={() => toggleFav(item.id)}
                   >
@@ -404,7 +405,7 @@ export default function Modals() {
 
         {orderSubmitted && (
           <div className="p-3 border border-cafe-rose bg-cafe-bg text-xs leading-[1.8]">
-            <strong className="text-cafe-rose block">سفارش #BM-1042 ثبت شد</strong>
+            <strong className="text-cafe-rose block">سفارش شما ثبت شد</strong>
             سفارش شما به باریستا ارسال شد و در حال آماده‌سازی است.
             <div className="grid grid-cols-3 gap-2 mt-2.5">
               <div className="p-2 border border-cafe-rose bg-cafe-bg text-[10px] text-center text-cafe-rose font-bold">
@@ -430,13 +431,13 @@ export default function Modals() {
         </Link>
 
         <div className="flex gap-2.5">
-        <button
-  type="button"
-  className="..."
-  onClick={() => clearCart()}
->
-  خالی کردن
-</button>
+          <button
+            type="button"
+            className="px-4 py-3 text-[11px] font-semibold bg-cafe-card border border-cafe-line-strong text-cafe-ink hover:border-cafe-rose hover:bg-cafe-rose-soft transition"
+            onClick={() => clearCart()}
+          >
+            خالی کردن
+          </button>
           {!orderSubmitted && (
             <button
               type="button"

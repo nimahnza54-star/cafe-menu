@@ -4,13 +4,39 @@ import Link from 'next/link'
 import { useApp } from '@/lib/context'
 import { toFa } from '@/lib/utils'
 import { getFavorites, type FavoriteItem } from '@/lib/api/favorites'
+import { readLS, writeLS } from '@/lib/storage'
+
+function isFavoriteItem(v: unknown): v is FavoriteItem {
+  if (typeof v !== 'object' || v === null) return false
+  const o = v as Record<string, unknown>
+  return (
+    typeof o.id === 'number' &&
+    typeof o.name === 'string' &&
+    typeof o.savedSettings === 'string' &&
+    typeof o.price === 'number' &&
+    typeof o.img === 'string'
+  )
+}
 
 export default function FavoritesPage() {
-  const { addToCart, showToast } = useApp()
+  const { addToCart, showToast, currentBranch } = useApp()
   const [items, setItems] = useState<FavoriteItem[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    // Prefer the locally-persisted list when it is non-empty.
+    const saved = readLS<unknown>('aura_favorites_page', null)
+    if (saved && typeof saved === 'object') {
+      const s = saved as Record<string, unknown>
+      if (Array.isArray(s.items)) {
+        const valid = s.items.filter(isFavoriteItem)
+        if (valid.length) {
+          setItems(valid)
+          setLoading(false)
+          return
+        }
+      }
+    }
     getFavorites()
       .then((data) => setItems(data.items))
       .catch(() => {})
@@ -18,10 +44,14 @@ export default function FavoritesPage() {
   }, [])
 
   const handleRemove = (id: number) => {
-    setItems((prev) => prev.filter((i) => i.id !== id))
+    const next = items.filter((i) => i.id !== id)
+    setItems(next)
+    writeLS('aura_favorites_page', { items: next })
     showToast('از علاقه‌مندی‌ها حذف شد')
   }
 
+  // Note: mock favorite ids (101–104) differ from product ids (1–15).
+  // Kept as-is for the demo; images come from item.img / getImg fallback.
   const handleAdd = (item: FavoriteItem) => {
     addToCart({
       id: item.id,
@@ -105,10 +135,10 @@ export default function FavoritesPage() {
               <div className="w-16 h-16 rounded-full bg-cafe-photo border border-cafe-line-strong flex items-center justify-center text-cafe-rose">
                 <span className="material-symbols-outlined text-[32px]">favorite_border</span>
               </div>
-              <h2 className="text-[18px] md:text-[22px] font-bold text-cafe-ink">
+              <h2 className="text-[16px] md:text-[18px] font-bold text-cafe-ink">
                 لیست علاقه‌مندی‌ها خالی است
               </h2>
-              <p className="text-[13px] md:text-[14px] text-cafe-muted leading-[1.8]">
+              <p className="text-[12px] md:text-[13px] text-cafe-muted leading-[1.8]">
                 نوشیدنی‌ها و شیرینی‌های محبوبتان را از منوی کافه آورا نشانه‌گذاری کنید تا با یک کلیک سفارش دهید.
               </p>
               <Link
@@ -176,7 +206,7 @@ export default function FavoritesPage() {
 
       {/* Footer */}
       <footer className="border-t border-cafe-espresso2 bg-cafe-espresso text-[#d8cbbd] text-[11px] py-5 text-center">
-        رُستری قهوه آورا · پناهگاه گرما در سرمای قطب · شعبه فرشته
+        رُستری قهوه آورا · پناهگاه گرما در سرمای قطب · شعبه {currentBranch}
       </footer>
     </div>
   )

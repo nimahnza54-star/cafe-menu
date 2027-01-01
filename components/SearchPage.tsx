@@ -20,7 +20,7 @@ const QUICK_TERMS = ['اسپرسو', 'ماچا', 'زعفران', 'کروسان',
 
 export default function SearchPage() {
   const router = useRouter()
-  const { products, loading, error } = useApp()
+  const { products, loading, error, currentBranch } = useApp()
 
   const [searchQuery, setSearchQuery] = useState('')
   const [activeCat, setActiveCat] = useState<'all' | CategoryKey>('all')
@@ -300,20 +300,22 @@ export default function SearchPage() {
 
           {/* Results */}
           {filtered.length === 0 ? (
-            <section className="p-6 md:p-8 rounded-[24px] bg-cafe-card/75 backdrop-blur-xl border border-cafe-line-strong/40 flex flex-col items-center text-center gap-2">
-              <span className="material-symbols-outlined text-[44px] text-cafe-rose">
-                search_off
-              </span>
+            <section className="p-6 md:p-8 rounded-[24px] bg-cafe-card border border-cafe-line-strong flex flex-col items-center text-center gap-3">
+              <div className="w-16 h-16 rounded-full bg-cafe-photo border border-cafe-line-strong flex items-center justify-center text-cafe-rose">
+                <span className="material-symbols-outlined text-[32px]">
+                  search_off
+                </span>
+              </div>
               <h2 className="text-[16px] md:text-[18px] font-bold text-cafe-ink">
                 محصولی با این مشخصات پیدا نشد
               </h2>
-              <p className="text-[13px] md:text-[14px] text-cafe-muted">
+              <p className="text-[12px] md:text-[13px] text-cafe-muted">
                 فیلترها را تغییر دهید یا همه محصولات کافه آورا را نمایش دهید.
               </p>
               <button
                 type="button"
                 onClick={resetAll}
-                className="mt-1 px-4 md:px-6 py-2 rounded-[12px] bg-cafe-rose text-cafe-card text-[13px] md:text-[14px] font-semibold hover:bg-cafe-rose-dark transition"
+                className="mt-1 px-5 md:px-6 py-2.5 rounded-[12px] bg-cafe-rose text-cafe-card text-[12px] md:text-[13px] font-semibold hover:bg-cafe-rose-dark transition"
               >
                 نمایش همه محصولات
               </button>
@@ -378,6 +380,11 @@ export default function SearchPage() {
           )}
         </div>
       </main>
+
+      {/* Footer */}
+      <footer className="border-t border-cafe-espresso2 bg-cafe-espresso text-[#d8cbbd] text-[11px] py-5 text-center">
+        رُستری قهوه آورا · پناهگاه گرما در سرمای قطب · شعبه {currentBranch}
+      </footer>
     </div>
   )
 }

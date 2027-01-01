@@ -7,6 +7,7 @@ import { toFa } from '@/lib/utils'
 const NAV_LINKS = [
   { href: '/#coffee', label: 'منو و سفارش' },
   { href: '/search', label: 'جست‌وجوی پیشرفته' },
+  { href: '/orders', label: 'سفارش‌های من' },
   { href: '/#story', label: 'داستان ما' },
   { href: '/#roastery', label: 'رُستری' },
   { href: '/#visit', label: 'شعبه و تماس' },
@@ -214,7 +215,7 @@ export default function Header() {
                 className="hidden lg:inline-flex h-9 px-[11px] border border-cafe-line bg-cafe-card text-cafe-ink items-center gap-1.5 cursor-pointer text-[11px] whitespace-nowrap hover:border-cafe-rose hover:bg-cafe-rose-soft transition"
                 onClick={() => openModal('cart-modal')}
               >
-                ♨ سفارش #BM-1042
+                ♨ سفارش فعال
               </button>
             )}
 
@@ -429,7 +430,7 @@ export default function Header() {
                   className="w-full h-11 flex items-center justify-center border border-cafe-line bg-cafe-card text-cafe-ink text-[13px] cursor-pointer hover:border-cafe-rose hover:bg-cafe-rose-soft transition"
                   onClick={() => openModal('cart-modal')}
                 >
-                  ♨ سفارش #BM-1042
+                  ♨ سفارش فعال
                 </button>
               )}
             </div>

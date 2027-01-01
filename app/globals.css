@@ -26,6 +26,16 @@
   a { color: inherit; text-decoration: none; }
   button, input, select { font: inherit; }
   img { display: block; width: 100%; }
+  :where(a, button, [role='button'], input, select, textarea, summary):focus-visible {
+    outline: 2px solid #8c3f45;
+    outline-offset: 2px;
+  }
+  input.outline-none:focus-visible,
+  select.outline-none:focus-visible,
+  textarea.outline-none:focus-visible {
+    outline: 2px solid #8c3f45;
+    outline-offset: 2px;
+  }
 }
 
 @layer components {

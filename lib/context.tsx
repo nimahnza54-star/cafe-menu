@@ -10,6 +10,21 @@ import { getFaqs } from './api/faqs'
 import { getBranches, type Branch } from './api/branches'
 import { getTicker } from './api/ticker'
 import { getProductOptions } from './api/product-options'
+import { readLS, writeLS } from './storage'
+
+function isCartItem(v: unknown): v is CartItem {
+  if (typeof v !== 'object' || v === null) return false
+  const o = v as Record<string, unknown>
+  return (
+    (o.id === undefined || typeof o.id === 'number') &&
+    typeof o.name === 'string' &&
+    typeof o.price === 'number' &&
+    typeof o.qty === 'number' &&
+    o.qty > 0 &&
+    typeof o.note === 'string' &&
+    (o.img === undefined || typeof o.img === 'string')
+  )
+}
 
 interface AppContextValue {
   // Data from API
@@ -219,11 +234,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
 
   // ================== UI State ==================
-  const [cart, setCart] = useState<CartItem[]>([
-    { id: 3, name: 'لته وانیل ماداگاسکار', price: 135000, qty: 1, note: '', img: '/images/latte.jpg' },
-    { id: 10, name: 'کروسان بادام برشته', price: 145000, qty: 1, note: '', img: '/images/pastry.jpg' },
-  ])
-  const [favorites, setFavorites] = useState<Set<number>>(new Set([1, 3]))
+  const [cart, setCart] = useState<CartItem[]>([])
+  const [favorites, setFavorites] = useState<Set<number>>(new Set())
   const [activeCat, setActiveCat] = useState<FilterCat>('all')
   const [onlyAvailable, setOnlyAvailable] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -247,6 +259,79 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [reservePeople, setReservePeople] = useState('۲ نفر')
   const [reserveTime, setReserveTime] = useState('۱۸:۰۰')
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  // ================== localStorage persistence ==================
+  // Restore once after mount (avoids SSR hydration mismatch), then persist changes.
+  const [hydrated, setHydrated] = useState(false)
+
+  useEffect(() => {
+    if (!mounted) return
+    const savedCart = readLS<unknown>('aura_cart', [])
+    if (Array.isArray(savedCart)) {
+      const valid = savedCart.filter(isCartItem)
+      if (valid.length) setCart(valid)
+    }
+    const savedFav = readLS<unknown>('aura_favorites', [])
+    if (Array.isArray(savedFav)) {
+      const ids = savedFav.filter((x): x is number => typeof x === 'number')
+      if (ids.length) setFavorites(new Set(ids))
+    }
+    const savedPromo = readLS<unknown>('aura_promo', null)
+    if (savedPromo && typeof savedPromo === 'object') {
+      const p = savedPromo as Record<string, unknown>
+      if (
+        typeof p.discount === 'number' && p.discount >= 0 && p.discount <= 1 &&
+        typeof p.input === 'string'
+      ) {
+        setPromoDiscount(p.discount)
+        setPromoInput(p.input)
+      }
+    }
+    const savedMode = readLS<unknown>('aura_order_mode', null)
+    if (savedMode === 'dinein' || savedMode === 'takeaway') setOrderModeState(savedMode)
+    const savedBranch = readLS<unknown>('aura_branch', null)
+    if (typeof savedBranch === 'string' && savedBranch) setCurrentBranch(savedBranch)
+    const savedTable = readLS<unknown>('aura_table', null)
+    if (typeof savedTable === 'string' && savedTable) setCurrentTable(savedTable)
+    const savedSubmitted = readLS<unknown>('aura_order_submitted', false)
+    if (typeof savedSubmitted === 'boolean') setOrderSubmitted(savedSubmitted)
+    setHydrated(true)
+  }, [mounted])
+
+  useEffect(() => {
+    if (!hydrated) return
+    writeLS('aura_cart', cart)
+  }, [cart, hydrated])
+
+  useEffect(() => {
+    if (!hydrated) return
+    writeLS('aura_favorites', Array.from(favorites))
+  }, [favorites, hydrated])
+
+  useEffect(() => {
+    if (!hydrated) return
+    writeLS('aura_promo', { discount: promoDiscount, input: promoInput })
+  }, [promoDiscount, promoInput, hydrated])
+
+  useEffect(() => {
+    if (!hydrated) return
+    writeLS('aura_order_mode', orderMode)
+  }, [orderMode, hydrated])
+
+  useEffect(() => {
+    if (!hydrated) return
+    writeLS('aura_branch', currentBranch)
+  }, [currentBranch, hydrated])
+
+  useEffect(() => {
+    if (!hydrated) return
+    writeLS('aura_table', currentTable)
+  }, [currentTable, hydrated])
+
+  useEffect(() => {
+    if (!hydrated) return
+    writeLS('aura_order_submitted', orderSubmitted)
+  }, [orderSubmitted, hydrated])
 
   // ================== Actions ==================
   const showToast = useCallback((msg: string) => {

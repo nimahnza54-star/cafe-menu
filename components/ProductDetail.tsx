@@ -72,7 +72,6 @@ export default function ProductDetail({ productId }: ProductDetailProps) {
   note: parts.join(' • '),
   img: product.img,
 }
-addToCart(item)
     addToCart(item)
     showToast(`${toFa(qty)} عدد ${product.name} به سبد اضافه شد`)
   }

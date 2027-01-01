@@ -21,6 +21,7 @@ export default function Footer() {
               <li><a className="text-[11px] text-[#d8cbbd] hover:text-[#f3d2b3] transition" href="#combos">ست‌های ویژه زمستان</a></li>
               <li><a className="text-[11px] text-[#d8cbbd] hover:text-[#f3d2b3] transition" href="#origins">تک‌خاستگاه‌های هفته</a></li>
               <li><a className="text-[11px] text-[#d8cbbd] hover:text-[#f3d2b3] transition" href="#faq">پرسش‌های متداول</a></li>
+              <li><Link className="text-[11px] text-[#d8cbbd] hover:text-[#f3d2b3] transition" href="/orders">سفارش‌های من</Link></li>
               <li><Link className="text-[11px] text-[#d8cbbd] hover:text-[#f3d2b3] transition" href="/about">درباره و ساعات کاری</Link></li>
             </ul>
           </div>

@@ -138,6 +138,8 @@ export default function OrderTrackingPage({ orderId }: OrderTrackingPageProps) {
                 <button
                   type="button"
                   onClick={advanceStage}
+                  title="حالت دمو"
+                  aria-label="شبیه‌سازی مرحله بعد (دمو)"
                   className="px-3 md:px-4 py-2 border border-cafe-line-strong bg-cafe-bg text-cafe-rose text-[11px] font-semibold rounded-full hover:bg-cafe-rose-soft transition tabular-nums"
                 >
                   شبیه‌سازی مرحله بعد ({toFa(currentStage + 1)} از {toFa(stages.length)})

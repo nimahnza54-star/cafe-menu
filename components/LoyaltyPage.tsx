@@ -5,10 +5,11 @@ import { useRouter } from 'next/navigation'
 import { useApp } from '@/lib/context'
 import { toFa } from '@/lib/utils'
 import { getLoyalty, type LoyaltyData, type LoyaltyReward } from '@/lib/api/loyalty'
+import { readLS, writeLS } from '@/lib/storage'
 
 export default function LoyaltyPage() {
   const router = useRouter()
-  const { isLoggedIn, mounted, showToast } = useApp()
+  const { isLoggedIn, mounted, showToast, currentBranch } = useApp()
 
   const [data, setData] = useState<LoyaltyData | null>(null)
   const [points, setPoints] = useState(0)
@@ -28,6 +29,22 @@ export default function LoyaltyPage() {
     getLoyalty()
       .then((d) => {
         setData(d)
+        // Restore locally-redeemed rewards (no POST endpoint yet).
+        const saved = readLS<unknown>('aura_loyalty_state', null)
+        if (saved && typeof saved === 'object') {
+          const s = saved as Record<string, unknown>
+          if (
+            typeof s.points === 'number' &&
+            Number.isFinite(s.points) &&
+            s.points >= 0 &&
+            Array.isArray(s.redeemed) &&
+            s.redeemed.every((x) => typeof x === 'number')
+          ) {
+            setPoints(s.points)
+            setRedeemed(new Set(s.redeemed as number[]))
+            return
+          }
+        }
         setPoints(d.points)
       })
       .catch(() => {})
@@ -49,18 +66,21 @@ export default function LoyaltyPage() {
   const cashValue = points * data.pointValue
 
   const handleRedeem = (reward: LoyaltyReward) => {
-  if (points < reward.cost) {
-    showToast('امتیاز کافی برای این جایزه ندارید')
-    return
+    if (points < reward.cost) {
+      showToast('امتیاز کافی برای این جایزه ندارید')
+      return
+    }
+    const nextPoints = points - reward.cost
+    const nextRedeemed = new Set<number>(redeemed)
+    nextRedeemed.add(reward.id)
+    setPoints(nextPoints)
+    setRedeemed(nextRedeemed)
+    writeLS('aura_loyalty_state', {
+      points: nextPoints,
+      redeemed: Array.from(nextRedeemed),
+    })
+    showToast(`کد جایزه «${reward.title}» به سفارش بعدی اضافه شد!`)
   }
-  setPoints((p) => p - reward.cost)
-  setRedeemed((prev) => {
-    const next = new Set<number>(prev)
-    next.add(reward.id)
-    return next
-  })
-  showToast(`کد جایزه «${reward.title}» به سفارش بعدی اضافه شد!`)
-}
 
   const handleCopyReferral = () => {
     try {
@@ -300,7 +320,7 @@ export default function LoyaltyPage() {
 
       {/* Footer */}
       <footer className="border-t border-cafe-espresso2 bg-cafe-espresso text-[#d8cbbd] text-[11px] py-5 text-center">
-        رُستری قهوه آورا · پناهگاه گرما در سرمای قطب · شعبه فرشته
+        رُستری قهوه آورا · پناهگاه گرما در سرمای قطب · شعبه {currentBranch}
       </footer>
     </div>
   )

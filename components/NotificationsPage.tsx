@@ -9,6 +9,7 @@ import {
   type NotificationCategory,
   type NotificationIconVariant,
 } from '@/lib/api/notifications'
+import { readLS, writeLS } from '@/lib/storage'
 
 type FilterKey = 'all' | NotificationCategory
 
@@ -31,10 +32,22 @@ export default function NotificationsPage() {
   const [items, setItems] = useState<NotificationItem[]>([])
   const [filter, setFilter] = useState<FilterKey>('all')
   const [loading, setLoading] = useState(true)
+  const [readIds, setReadIds] = useState<string[]>([])
 
   useEffect(() => {
+    const saved = readLS<unknown>('aura_notifications_read', [])
+    const ids = Array.isArray(saved)
+      ? saved.filter((x): x is string => typeof x === 'string')
+      : []
+    setReadIds(ids)
     getNotifications()
-      .then((data) => setItems(data.notifications))
+      .then((data) =>
+        setItems(
+          data.notifications.map((n) =>
+            ids.includes(n.id) ? { ...n, unread: false } : n
+          )
+        )
+      )
       .catch(() => {})
       .finally(() => setLoading(false))
   }, [])
@@ -49,11 +62,18 @@ export default function NotificationsPage() {
 
   const handleMarkRead = (id: string) => {
     setItems((prev) => prev.map((i) => (i.id === id ? { ...i, unread: false } : i)))
+    if (readIds.includes(id)) return
+    const nextIds = [...readIds, id]
+    setReadIds(nextIds)
+    writeLS('aura_notifications_read', nextIds)
   }
 
   const handleMarkAllRead = () => {
     if (unreadCount === 0) return
     setItems((prev) => prev.map((i) => ({ ...i, unread: false })))
+    const nextIds = Array.from(new Set([...readIds, ...items.map((i) => i.id)]))
+    setReadIds(nextIds)
+    writeLS('aura_notifications_read', nextIds)
     showToast('تمام اعلان‌ها خوانده شدند')
   }
 
@@ -132,16 +152,34 @@ export default function NotificationsPage() {
 
           {/* Notifications list */}
           {filtered.length === 0 ? (
-            <div className="p-8 md:p-12 rounded-[24px] bg-cafe-card border border-cafe-line flex flex-col items-center text-center gap-3">
-              <span className="material-symbols-outlined text-[48px] text-cafe-muted">
-                notifications_off
-              </span>
+            <div className="p-8 md:p-12 rounded-[24px] bg-cafe-card border border-cafe-line-strong flex flex-col items-center text-center gap-3">
+              <div className="w-16 h-16 rounded-full bg-cafe-photo border border-cafe-line-strong flex items-center justify-center text-cafe-rose">
+                <span className="material-symbols-outlined text-[32px]">
+                  notifications_off
+                </span>
+              </div>
               <h2 className="text-[16px] md:text-[18px] font-bold text-cafe-ink">
                 اعلانی با این فیلتر پیدا نشد
               </h2>
               <p className="text-[12px] md:text-[13px] text-cafe-muted">
                 فیلتر را تغییر دهید یا همه اعلان‌ها را ببینید.
               </p>
+              {filter !== 'all' ? (
+                <button
+                  type="button"
+                  onClick={() => setFilter('all')}
+                  className="px-5 md:px-6 py-2.5 rounded-[12px] bg-cafe-rose text-cafe-card text-[12px] md:text-[13px] font-semibold hover:bg-cafe-rose-dark transition"
+                >
+                  نمایش همه اعلان‌ها
+                </button>
+              ) : (
+                <Link
+                  href="/#coffee"
+                  className="px-5 md:px-6 py-2.5 rounded-[12px] bg-cafe-rose text-cafe-card text-[12px] md:text-[13px] font-semibold hover:bg-cafe-rose-dark transition"
+                >
+                  بازگشت به منو
+                </Link>
+              )}
             </div>
           ) : (
             <section className="flex flex-col gap-3 md:gap-4">

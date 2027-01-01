@@ -7,6 +7,7 @@ import { toFa } from '@/lib/utils'
 import {
   getOrderHistory,
   type OrderHistoryData,
+  type OrderHistoryOrder,
   type OrderStatus,
 } from '@/lib/api/order-history'
 
@@ -33,7 +34,15 @@ const STATUS_CARD: Record<OrderStatus, string> = {
 
 export default function OrderHistoryPage() {
   const router = useRouter()
-  const { isLoggedIn, userPhone, mounted, showToast } = useApp()
+  const {
+    isLoggedIn,
+    userPhone,
+    mounted,
+    showToast,
+    products,
+    addToCart,
+    currentBranch,
+  } = useApp()
 
   const [data, setData] = useState<OrderHistoryData | null>(null)
   const [filter, setFilter] = useState<FilterKey>('all')
@@ -73,8 +82,27 @@ export default function OrderHistoryPage() {
   const phone = userPhone || data.account.phone
   const maskedPhone = `${phone.slice(0, 4)}***${phone.slice(7)}`
 
-  const handleReorder = (orderId: string) => {
-    showToast(`اقلام سفارش #${orderId} به سبد اضافه شد`)
+  const handleReorder = (order: OrderHistoryOrder) => {
+    let added = 0
+    order.items.forEach((it) => {
+      const product = products.find((p) => p.name === it.name)
+      if (!product) return // آیتم‌های قدیمی که در منوی فعلی نیستند نادیده گرفته می‌شوند
+      addToCart({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        qty: it.qty,
+        note: '',
+        img: product.img,
+      })
+      added++
+    })
+    if (added === 0) {
+      showToast('اقلام این سفارش در منوی فعلی پیدا نشد')
+      return
+    }
+    showToast('اقلام سفارش به سبد اضافه شد')
+    router.push('/cart')
   }
 
   return (
@@ -146,15 +174,23 @@ export default function OrderHistoryPage() {
           {/* Orders grid or empty */}
           {filteredOrders.length === 0 ? (
             <section className="rounded-[24px] bg-cafe-card border border-cafe-line-strong p-6 md:p-8 flex flex-col items-center text-center gap-3">
-              <span className="material-symbols-outlined text-[48px] text-cafe-rose">
-                receipt_long
-              </span>
+              <div className="w-16 h-16 rounded-full bg-cafe-photo border border-cafe-line-strong flex items-center justify-center text-cafe-rose">
+                <span className="material-symbols-outlined text-[32px]">
+                  receipt_long
+                </span>
+              </div>
               <h2 className="text-[16px] md:text-[18px] font-bold text-cafe-ink">
                 سفارشی با این فیلتر پیدا نشد
               </h2>
               <p className="text-[12px] md:text-[13px] text-cafe-muted">
                 می‌توانید فیلتر را تغییر دهید یا به منوی کافه برگردید.
               </p>
+              <Link
+                href="/#coffee"
+                className="px-5 md:px-6 py-2.5 rounded-[12px] bg-cafe-rose text-cafe-card text-[12px] md:text-[13px] font-semibold hover:bg-cafe-rose-dark transition"
+              >
+                بازگشت به منو
+              </Link>
             </section>
           ) : (
             <section className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
@@ -203,7 +239,6 @@ export default function OrderHistoryPage() {
                   </div>
 
                   {/* Footer */}
-                                   {/* Footer */}
                   <div className="flex justify-between items-center gap-3 pt-3 border-t border-cafe-line-soft flex-wrap">
                     <b
                       className={`tabular-nums text-[15px] ${
@@ -234,7 +269,7 @@ export default function OrderHistoryPage() {
                         )}
                         <button
                           type="button"
-                          onClick={() => handleReorder(order.id)}
+                          onClick={() => handleReorder(order)}
                           className="px-4 py-2.5 bg-cafe-bg border border-cafe-line-strong text-cafe-rose text-[11px] font-bold rounded-[12px] hover:border-cafe-rose hover:bg-cafe-rose-soft transition min-h-[44px]"
                         >
                           سفارش مجدد
@@ -251,7 +286,7 @@ export default function OrderHistoryPage() {
 
       {/* Footer */}
       <footer className="border-t border-cafe-espresso2 bg-cafe-espresso text-[#d8cbbd] text-[11px] py-5 text-center">
-        رُستری قهوه آورا · پناهگاه گرما در سرمای قطب · شعبه فرشته
+        رُستری قهوه آورا · پناهگاه گرما در سرمای قطب · شعبه {currentBranch}
       </footer>
     </div>
   )

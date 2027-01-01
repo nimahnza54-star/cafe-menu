@@ -1,3 +1,5 @@
+// Static fallback + shared constants. Live data comes from /api/* (mock/*.json).
+// Do not treat MENU_ITEMS etc. as runtime data.
 import type { MenuItem, Combo, OriginCard, Review, FaqItem } from './types'
 
 export const IMG = {

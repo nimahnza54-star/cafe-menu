@@ -1,0 +1,250 @@
+1.lib/hours.ts
+
+
+export interface Shift {
+  open: number   // ساعت باز شدن (0-23)
+  close: number  // ساعت بسته شدن (0-23) — می‌تونه < open باشه برای cross-midnight
+}
+
+/**
+ * ساعات کاری بر اساس mock/about.json و mock/closed.json:
+ * - شنبه تا چهارشنبه (Sat-Wed): ۰۸:۰۰ تا ۰۱:۰۰ بامداد
+ * - پنج‌شنبه و جمعه (Thu-Fri): ۰۹:۰۰ تا ۰۳:۰۰ بامداد
+ *
+ * JS getDay(): 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+ * فارسی: شنبه=6, یکشنبه=0, دوشنبه=1, سه‌شنبه=2, چهارشنبه=3, پنج‌شنبه=4, جمعه=5
+ */
+export function getShiftForDay(day: number): Shift {
+  // پنج‌شنبه (4) و جمعه (5)
+  if (day === 4 || day === 5) {
+    return { open: 9, close: 3 }
+  }
+  // شنبه تا چهارشنبه (6, 0, 1, 2, 3)
+  return { open: 8, close: 1 }
+}
+
+export function isOpenNow(date: Date = new Date()): boolean {
+  const hour = date.getHours()
+  const day = date.getDay()
+  const yesterday = (day + 6) % 7
+
+  const todayShift = getShiftForDay(day)
+  const yesterdayShift = getShiftForDay(yesterday)
+
+  // اگر در پنجره بامدادِ شیفت دیروز هستیم → باز
+  if (hour < yesterdayShift.close) return true
+
+  // اگر بعد از باز شدن امروز هستیم → باز
+  if (hour >= todayShift.open) return true
+
+  return false
+}
+
+
+
+
+
+2.components/OpenHoursGuard.tsx
+
+
+'use client'
+import { useEffect } from 'react'
+import { useRouter, usePathname } from 'next/navigation'
+import { isOpenNow } from '@/lib/hours'
+
+const PREVIEW_KEY = 'aura_preview_mode'
+
+/** فعال کردن حالت پیش‌نمایش (مشاهده منو در حالت بسته) */
+export function setPreviewMode() {
+  if (typeof window === 'undefined') return
+  try {
+    sessionStorage.setItem(PREVIEW_KEY, '1')
+  } catch {
+    // ignore
+  }
+}
+
+/** خروج از حالت پیش‌نمایش */
+export function clearPreviewMode() {
+  if (typeof window === 'undefined') return
+  try {
+    sessionStorage.removeItem(PREVIEW_KEY)
+  } catch {
+    // ignore
+  }
+}
+
+/** آیا در حالت پیش‌نمایش هستیم؟ */
+export function isInPreviewMode(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    return sessionStorage.getItem(PREVIEW_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+export default function OpenHoursGuard() {
+  const router = useRouter()
+  const pathname = usePathname()
+
+  useEffect(() => {
+    const check = () => {
+      // در خود صفحه /closed چک نکن (جلوگیری از loop)
+      if (pathname === '/closed') return
+
+      // اگر بسته‌ست و در حالت پیش‌نمایش نیستیم → ریدایرکت
+      if (!isOpenNow() && !isInPreviewMode()) {
+        router.replace('/closed')
+      }
+    }
+
+    // چک اولیه + هر ۶۰ ثانیه
+    check()
+    const interval = setInterval(check, 60000)
+    return () => clearInterval(interval)
+  }, [pathname, router])
+
+  return null
+}
+
+
+
+
+3.app/layout.tsx
+
+
+بالای فایل اضافه کن:
+
+tsx
+import OpenHoursGuard from '@/components/OpenHoursGuard'
+
+
+
+داخل <AppProvider>، <OpenHoursGuard /> رو قبل از {children} اضافه کن:
+
+tsx
+      <body className="font-sans">
+        <AppProvider>
+          <OpenHoursGuard />
+          {children}
+          <Modals />
+          <Toast />
+        </AppProvider>
+      </body>
+
+
+
+
+4.components/ClosedPage.tsx (تغییر)
+
+
+
+بالای فایل، import کن:
+
+tsx
+import { useRouter } from 'next/navigation'
+import { setPreviewMode } from '@/components/OpenHoursGuard'
+داخل کامپوننت، router رو بگیر:
+
+tsx
+export default function ClosedPage() {
+  const router = useRouter()
+  // ... بقیه کد
+دکمه «مشاهده منو (فقط نمایش)» در کارت اصلی (پیدا کن):
+
+tsx
+              <Link
+                href="/#coffee"
+                className="min-h-[48px] px-4 md:px-6 py-2.5 rounded-[12px] bg-cafe-bg border border-cafe-line text-cafe-rose text-[11px] md:text-[12px] font-semibold flex items-center justify-center gap-1.5 hover:border-cafe-rose hover:bg-cafe-rose-soft transition"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  menu_book
+                </span>
+                <span>مشاهده منو (فقط نمایش)</span>
+              </Link>
+جایگزین کن با:
+
+tsx
+              <button
+                type="button"
+                onClick={() => {
+                  setPreviewMode()
+                  router.push('/#coffee')
+                }}
+                className="min-h-[48px] px-4 md:px-6 py-2.5 rounded-[12px] bg-cafe-bg border border-cafe-line text-cafe-rose text-[11px] md:text-[12px] font-semibold flex items-center justify-center gap-1.5 hover:border-cafe-rose hover:bg-cafe-rose-soft transition"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  menu_book
+                </span>
+                <span>مشاهده منو (فقط نمایش)</span>
+              </button>
+دکمه back در Header صفحه /closed (پیدا کن):
+
+tsx
+          <Link
+            href="/#coffee"
+            className="inline-flex items-center gap-1.5 px-3 md:px-4 py-2 border border-cafe-line bg-cafe-card text-cafe-espresso2 text-[11px] font-semibold rounded-full hover:border-cafe-rose hover:text-cafe-rose transition shrink-0"
+          >
+            <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+            <span className="hidden sm:inline">مشاهده منو (فقط نمایش)</span>
+            <span className="sm:hidden">منو</span>
+          </Link>
+جایگزین کن با:
+
+tsx
+          <button
+            type="button"
+            onClick={() => {
+              setPreviewMode()
+              router.push('/#coffee')
+            }}
+            className="inline-flex items-center gap-1.5 px-3 md:px-4 py-2 border border-cafe-line bg-cafe-card text-cafe-espresso2 text-[11px] font-semibold rounded-full hover:border-cafe-rose hover:text-cafe-rose transition shrink-0"
+          >
+            <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+            <span className="hidden sm:inline">مشاهده منو (فقط نمایش)</span>
+            <span className="sm:hidden">منو</span>
+          </button>
+
+
+
+
+5.تست 
+
+
+
+تست ۱ — ساعت واقعی
+بعد از اعمال کد، npm run dev:
+
+اگه الان ساعت واقعی خارج از ساعات کاریه → باید بلافاصله به /closed ریدایرکت بشی
+
+اگه الان ساعت واقعی داخل ساعات کاریه → صفحه عادی
+
+اگه الان داخل ساعات کاریه و می‌خوای تست کنی که ریدایرکت کار می‌کنه، موقتاً یه ?force_closed=1 به logic اضافه کن (یا isOpenNow رو دستی false برگردون):
+
+ts
+// تست: موقتاً force closed
+export function isOpenNow(date: Date = new Date()): boolean {
+  if (typeof window !== 'undefined' && window.location.search.includes('force_closed=1')) {
+    return false
+  }
+  // ... بقیه منطق
+}
+تست ۲ — preview mode
+وقتی به /closed ریدایرکت شدی
+
+روی «مشاهده منو» کلیک کن
+
+باید به /#coffee بری و ریدایرکت نشی
+
+توی DevTools → Application → Session Storage → ببین aura_preview_mode = "1" هست
+
+sessionStorage رو پاک کن → باید دوباره به /closed ریدایرکت بشی
+
+تست ۳ — کافه باز شد
+وقتی ساعت واقعی به ۸:۰۰ صبح رسید (یا ۹:۰۰ پنج‌شنبه/جمعه):
+
+guard → isOpenNow() = true → ریدایرکت نمی‌کنه
+
+کاربر می‌تونه عادی استفاده کنه
+

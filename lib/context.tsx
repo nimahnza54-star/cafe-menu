@@ -1,5 +1,6 @@
 'use client'
 import { createContext, useContext, useState, useRef, useCallback, useEffect, ReactNode } from 'react'
+import { useRouter, usePathname } from 'next/navigation'
 import type { CartItem, MenuItem, ModalId, FilterCat, Combo, OriginCard, Review, FaqItem, ProductOptions } from './types'
 import { getProducts } from './api/products'
 import { getCombos } from './api/combos'
@@ -92,6 +93,8 @@ interface AppContextValue {
 
 const Ctx = createContext<AppContextValue | null>(null)
 
+const SESSION_TTL = 30 * 60 * 1000 // ۳۰ دقیقه
+
 export function AppProvider({ children }: { children: ReactNode }) {
   // ================== API Data ==================
   const [products, setProducts] = useState<MenuItem[]>([])
@@ -104,6 +107,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [productOptions, setProductOptions] = useState<ProductOptions | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+   const router = useRouter()
+  const pathname = usePathname()
 
   useEffect(() => {
     Promise.all([
@@ -133,9 +138,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false))
   }, [])
 
-  // ================== Auth ==================
+
+     // ================== Auth ==================
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [userPhone, setUserPhone] = useState<string | null>(null)
+  const [loginTime, setLoginTime] = useState<number | null>(null)
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
@@ -147,6 +154,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (parsed?.phone) {
           setIsLoggedIn(true)
           setUserPhone(parsed.phone)
+          // مهاجرت: اگه loginTime نبود، از الان شروع کن
+          const lt = parsed.loginTime || Date.now()
+          setLoginTime(lt)
+          if (!parsed.loginTime) {
+            try {
+              localStorage.setItem('aura_auth', JSON.stringify({ ...parsed, loginTime: lt }))
+            } catch {
+              // ignore
+            }
+          }
         }
       }
     } catch {
@@ -155,10 +172,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const login = useCallback((phone: string) => {
+    const now = Date.now()
     setIsLoggedIn(true)
     setUserPhone(phone)
+    setLoginTime(now)
     try {
-      localStorage.setItem('aura_auth', JSON.stringify({ phone }))
+      localStorage.setItem('aura_auth', JSON.stringify({ phone, loginTime: now }))
     } catch {
       // ignore
     }
@@ -167,12 +186,37 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(() => {
     setIsLoggedIn(false)
     setUserPhone(null)
+    setLoginTime(null)
     try {
       localStorage.removeItem('aura_auth')
     } catch {
       // ignore
     }
   }, [])
+
+  // ================== Session TTL ==================
+  useEffect(() => {
+    if (!isLoggedIn || !loginTime) return
+
+    const check = () => {
+      if (Date.now() - loginTime > SESSION_TTL) {
+        logout()
+        // مسیر فعلی رو برای بازگشت بعد از لاگین مجدد حفظ کن
+        const redirect =
+          pathname && pathname !== '/session-expired' && pathname !== '/auth'
+            ? pathname
+            : '/'
+        router.push(`/session-expired?redirect=${encodeURIComponent(redirect)}`)
+      }
+    }
+
+    // چک اولیه (در صورت منقضی بودن از قبل)
+    check()
+
+    const interval = setInterval(check, 60000) // هر دقیقه
+    return () => clearInterval(interval)
+  }, [isLoggedIn, loginTime, logout, router, pathname])
+
 
   // ================== UI State ==================
   const [cart, setCart] = useState<CartItem[]>([

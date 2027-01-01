@@ -1,0 +1,148 @@
+'use client'
+import { useState, useEffect } from 'react'
+import Link from 'next/link'
+import { useApp } from '@/lib/context'
+import { getSessionExpired, type SessionExpiredData } from '@/lib/api/session-expired'
+
+export default function SessionExpiredPage() {
+  const { currentBranch, currentTable } = useApp()
+  const [data, setData] = useState<SessionExpiredData | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [redirect, setRedirect] = useState('/')
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const r = params.get('redirect')
+      if (r && r.startsWith('/') && !r.startsWith('//')) {
+        setRedirect(r)
+      }
+    } catch {
+      // ignore
+    }
+
+    getSessionExpired()
+      .then(setData)
+      .catch(() => {})
+      .finally(() => setLoading(false))
+  }, [])
+
+  if (loading || !data) {
+    return (
+      <div className="min-h-screen bg-cafe-bg flex items-center justify-center">
+        <div className="text-cafe-muted text-sm animate-pulse">در حال بارگذاری...</div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col bg-cafe-bg relative">
+      <div
+        className="fixed inset-0 pointer-events-none z-0"
+        style={{
+          background:
+            'radial-gradient(ellipse at top right, rgba(140,63,69,0.06), transparent 50%), radial-gradient(ellipse at bottom left, rgba(86,57,45,0.05), transparent 50%)',
+        }}
+      />
+
+      {/* Header */}
+      <header className="sticky top-0 z-30 bg-cafe-bg/94 backdrop-blur-[14px] border-b border-cafe-line">
+        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-3 md:py-4 flex items-center justify-between gap-2 md:gap-4 flex-wrap">
+          <Link
+            href="/#coffee"
+            className="inline-flex items-center gap-1.5 px-3 md:px-4 py-2 border border-cafe-line bg-cafe-card text-cafe-espresso2 text-[11px] font-semibold rounded-full hover:border-cafe-rose hover:text-cafe-rose transition shrink-0"
+          >
+            <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+            <span className="hidden sm:inline">بازگشت به منوی کافه</span>
+            <span className="sm:hidden">بازگشت</span>
+          </Link>
+
+          <h1 className="text-[13px] md:text-[16px] font-bold text-cafe-ink text-center flex-1 min-w-0 truncate">
+            امنیت حساب و نشست کاربری
+          </h1>
+
+          <span className="inline-block px-3 py-1.5 rounded-full bg-cafe-rose-soft border border-cafe-rose-border text-cafe-espresso2 text-[12px] md:text-[13px] font-mono font-medium shrink-0">
+            {data.httpCode}
+          </span>
+        </div>
+      </header>
+
+      {/* Main */}
+      <main className="relative z-[1] flex-1 flex items-center justify-center py-6 md:py-9 px-4 md:px-6">
+        <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-7 items-stretch">
+          {/* Right card (7 col): Session expired + auth CTA */}
+          <section className="lg:col-span-7 p-5 md:p-6 lg:p-8 rounded-[24px] bg-cafe-card backdrop-blur-xl border border-cafe-line-strong shadow-[0_0_32px_rgba(140,63,69,0.06)] flex flex-col justify-between gap-5 md:gap-7">
+            <div className="flex items-start gap-3 md:gap-4">
+              <div className="w-14 h-14 md:w-16 md:h-16 shrink-0 rounded-full bg-cafe-bg2 border border-cafe-line-strong shadow-[0_0_24px_rgba(140,63,69,0.14)] flex items-center justify-center">
+                <span
+                  className="material-symbols-outlined text-[28px] md:text-[32px] text-cafe-espresso2"
+                  aria-hidden="true"
+                >
+                  lock_clock
+                </span>
+              </div>
+              <div className="flex flex-col gap-1.5 min-w-0">
+                <h2 className="text-[22px] md:text-[30px] font-bold text-cafe-ink leading-[1.2]">
+                  {data.noticeTitle}
+                </h2>
+                <p className="text-[14px] md:text-[16px] leading-[1.85] text-cafe-muted">
+                  {data.noticeText}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 md:gap-3 pt-1">
+                            <Link
+                href={`/auth?redirect=${encodeURIComponent(redirect)}`}
+                className="min-h-[48px] px-4 md:px-6 py-2.5 rounded-[12px] bg-gradient-to-br from-cafe-rose to-cafe-rose-dark text-cafe-card border border-cafe-rose text-[11px] md:text-[12px] font-bold flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(140,63,69,0.18)] hover:bg-cafe-rose-dark transition"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  sms
+                </span>
+                <span>ورود مجدد با شماره موبایل</span>
+              </Link>
+
+              <Link
+                href="/#coffee"
+                className="min-h-[48px] px-4 md:px-6 py-2.5 rounded-[12px] bg-cafe-bg border border-cafe-line text-cafe-rose text-[11px] md:text-[12px] font-semibold flex items-center justify-center gap-1.5 hover:border-cafe-rose hover:bg-cafe-rose-soft transition"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  menu_book
+                </span>
+                <span>ادامه مرور منو به‌صورت مهمان</span>
+              </Link>
+            </div>
+          </section>
+
+          {/* Left card (5 col): Saved session info */}
+          <section className="lg:col-span-5 p-5 md:p-6 lg:p-8 rounded-[24px] bg-cafe-card backdrop-blur-xl border border-cafe-line flex flex-col justify-between gap-5 md:gap-7">
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[11px] md:text-[12px] font-semibold text-cafe-rose">
+                {data.protectionLabel}
+              </span>
+              <h2 className="text-[16px] md:text-[18px] font-bold text-cafe-ink">
+                {data.protectionTitle}
+              </h2>
+              <p className="text-[12px] md:text-[14px] text-cafe-muted leading-[1.85]">
+                {data.protectionText}
+              </p>
+            </div>
+
+            <div className="p-3 md:p-4 rounded-[16px] bg-cafe-bg/85 flex items-center justify-between gap-2">
+              <span className="text-[13px] md:text-[14px] text-cafe-muted">
+                میز فعال
+              </span>
+              <span className="text-[14px] md:text-[16px] font-semibold text-cafe-rose tabular-nums">
+                شعبه {currentBranch} • میز {currentTable}
+              </span>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer className="border-t border-cafe-espresso2 bg-cafe-espresso text-[#d8cbbd] text-[11px] py-5 text-center">
+        رُستری قهوه آورا · پناهگاه گرما در سرمای قطب · شعبه {currentBranch}
+      </footer>
+    </div>
+  )
+}
